@@ -15,7 +15,7 @@ h3{font-size:1.25rem;margin:1.35rem 0 .45rem;color:var(--forest)}h4{margin:1.25r
 <body>
 <header><div class="wrap"><div class="top"><span class="kicker">METACIRCLE · 周会静态演示</span><a class="download" href="./task-infra-v1.md" download>下载 Markdown</a></div>
 <h1>meta-model产品v1</h1><p>从一张题卡，到一条可复验的架构搜索结果。</p></div></header>
-<nav aria-label="演示目录"><div class="wrap"><a href="#architecture">体系架构</a><a href="#demo">实测演化</a><a href="#replay">逐帧回放</a><a href="supermimic/">SuperMimic 回放</a><a href="#mechanics">搜索规则</a><a href="#results">阶段结果</a><a href="#next">接下来征集</a></div></nav>
+<nav aria-label="演示目录"><div class="wrap"><a href="#architecture">体系架构</a><a href="#replay">逐帧回放</a><a href="supermimic/">SuperMimic 回放</a><a href="#mechanics">搜索规则</a><a href="#results">阶段结果</a><a href="#next">接下来征集</a></div></nav>
 <main class="wrap"><section id="architecture"><h2>1. 体系架构：每一层管什么</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="实验说明表"><table>
 <thead>
@@ -48,6 +48,11 @@ h3{font-size:1.25rem;margin:1.35rem 0 .45rem;color:var(--forest)}h4{margin:1.25r
 是合法池抽取，不是贡献者基线或跨题冠军</td>
 </tr>
 <tr class="odd">
+<td>Template（原 Generator）</td>
+<td><strong>CFG + Baseline + Space</strong>：以基线固定主体结构，用 CFG 定义合法结构，用 Space 指定哪些部分能改、允许怎么改。</td>
+<td>以 DUET 为起点，固定宿主，搜索专家、分块方式、算子和连线。</td>
+</tr>
+<tr class="even">
 <td>元模型</td>
 <td>用已有成绩预测哪些合法候选值得先训；不决定合法性，也不替代实测</td>
 <td>本例使用 ExtraTrees，是 V1 的一种排序器</td>
@@ -57,21 +62,7 @@ h3{font-size:1.25rem;margin:1.35rem 0 .45rem;color:var(--forest)}h4{margin:1.25r
 <p>搜索起点和基线是两个角色：同一个模型可以同时担当两者。跨题只迁移配置或结构，不能搬成绩；同协议才能比较胜负。旧实验确实把
 AQShunyi-h96 的历史冠军映射到 ETT 语法，但它不是本轮四路之一。</p>
 </section>
-<section id="demo"><h2>2. 演化演示：ETTh1，第 9 轮</h2><div class="case-sum"><div><b>48 → 8</b><span>合法候选 → 实训</span></div><div><b>8 → 4</b><span>内部算子数</span></div><div><b>−2.22%</b><span>验证误差变化</span></div></div>
-<ul>
-<li><strong>生成</strong>：H0 从自己的父代构造 48
-个合法变体。四路开局共用本题 68
-条历史实测分数，但分别保留自己的父代。</li>
-<li><strong>筛选</strong>：只训练预测误差最低的 8 个。预测第 1 的实测为
-<strong>0.751176</strong>，比父代差；预测第 8 的实测为
-<strong>0.676438</strong>，是这批 8 个里唯一打败父代的候选。</li>
-<li><strong>更新</strong>：替换一个专家，把「分块 → 时间 MLP → 特征 MLP
-→ 特征 MLP →
-时间卷积」改成「换一个分块方案后直接输出」。另外两个专家不动，内部算子
-<strong>8 → 4</strong>。同型号 A100、同训练种子、同曝光，DEV MSE
-<strong>0.691796 → 0.676438（−2.22%）</strong>。</li>
-</ul>
-</section>
+<a id="demo" aria-hidden="true"></a>
 <section id="replay" class="cfg-replay" aria-labelledby="replay-title">
  <h2 id="replay-title">逐帧回放：四路架构怎么变</h2>
  <p class="replay-intro">选题目和搜索线，每帧只展示当前采纳的架构。没换父结构的轮次跳过，但该轮的候选成绩保留在下方曲线。</p>
@@ -95,11 +86,11 @@ AQShunyi-h96 的历史冠军映射到 ETT 语法，但它不是本轮四路之�
  </div>
 </section>
 
-<section id="mechanics"><h2>3. 技术细节：真跑哪些，怎么更新</h2>
+<section id="mechanics"><h2>2. 技术细节：真跑哪些，怎么更新</h2>
 <p>每题预算 <strong>4 × 8 × 128＝4,096
 次实训</strong>。每路用自己的实测最优更新父代；各路共享成绩，不共享父代。曲线只计已闭合轮的有效实测。</p>
 </section>
-<section id="results"><h2>4. 指标：现在可以下什么结论</h2>
+<section id="results"><h2>3. 指标：现在可以下什么结论</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="实验说明表"><table>
 <thead>
 <tr class="header">
@@ -321,7 +312,7 @@ class="sourceCode json"><code class="sourceCode json"><span id="cb3-1"><a href="
 </details>
 
 </section>
-<section id="next"><h2>5. 下一步：征集环境和元模型</h2>
+<section id="next"><h2>4. 下一步：征集环境和元模型</h2>
 <ul>
 <li><strong>提题的人交</strong>：一个可跑环境、训练与验证划分、指标、预算，以及至少一个可复现的本题强基线。基线附配置和运行入口，不只贴论文分数。</li>
 <li><strong>做搜索的人交</strong>：把「贡献者基线」「其他任务的结构」「随机合法配置」分成三组，在相同预算下比较。元模型再和纯随机比较，看需要多少次实训才能到同一分数。</li>
