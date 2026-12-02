@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="meta-model产品v1 周会稿：从题卡和基线，到 ETTh1 的真实结构搜索。">
+<title>meta-model产品v1</title>
+<style>
+:root{color-scheme:light;--ink:#152722;--sub:#435c53;--mut:#597168;--rule:#d5e2dc;--bg:#f3f7f4;--white:#fff;--forest:#153f34;--mint:#deefe6}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:1.03rem/1.72 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}a{color:#125344;text-underline-offset:.2em}a:focus-visible{outline:3px solid #b77c14;outline-offset:3px}.wrap{max-width:73rem;margin:auto;padding:0 clamp(1rem,4vw,3rem)}header{background:var(--forest);color:#fff;padding:2.4rem 0 2.65rem}.top{display:flex;align-items:center;justify-content:space-between;gap:1rem}.kicker{font-size:.92rem;color:#bbe5d2;font-weight:700;letter-spacing:.075em}.download{display:inline-block;border:1px solid #86b7a7;color:#fff;text-decoration:none;border-radius:.5rem;padding:.45rem .78rem;font-size:.9rem}h1{font-size:clamp(2rem,5vw,3.65rem);margin:1.05rem 0 .55rem;line-height:1.14;letter-spacing:-.04em;text-wrap:balance}header p{margin:0;color:#d3e9e1;font-size:1.1rem}nav{background:var(--white);border-bottom:1px solid var(--rule)}nav .wrap{display:flex;flex-wrap:wrap;gap:.65rem 1.3rem;padding-top:.75rem;padding-bottom:.75rem}nav a{font-size:.92rem;text-decoration:none;font-weight:675}main.wrap{padding-top:1.5rem;padding-bottom:4rem}section{padding:clamp(1rem,3vw,2rem);margin:0 0 1.15rem;border:1px solid var(--rule);border-radius:.8rem;background:var(--white);scroll-margin-top:1rem}h2{font-size:clamp(1.26rem,3vw,1.68rem);line-height:1.35;margin:0 0 .85rem;letter-spacing:-.015em}p{margin:.72rem 0}p:last-child{margin-bottom:0}ul{margin:.7rem 0 0;padding-left:1.35rem}li+li{margin-top:.52rem}.table-wrap{overflow:auto;margin:.7rem 0;border:1px solid var(--rule);border-radius:.5rem}table{border-collapse:collapse;width:100%;min-width:37rem;font-size:.95rem}th,td{border-bottom:1px solid var(--rule);padding:.55rem .72rem;text-align:left;vertical-align:top}tr:last-child td{border-bottom:0}th{background:var(--mint);color:var(--forest);font-weight:750}td:first-child{white-space:nowrap;font-weight:650}.case-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.62rem;margin:.9rem 0}.case-sum div{background:var(--mint);padding:.58rem .78rem;border-radius:.43rem}.case-sum b{display:block;color:var(--forest);font-size:1.22rem}.case-sum span{color:var(--sub);font-size:.86rem}.refs{font-size:.9rem;color:var(--sub);overflow-wrap:anywhere}footer{border-top:1px solid var(--rule);margin-top:1rem;padding:.8rem 0 0}@media(max-width:540px){.case-sum{grid-template-columns:1fr}.case-sum b{display:inline;margin-right:.4rem}.top{align-items:flex-start}.download{white-space:nowrap}}@media print{nav,.download{display:none}header{background:white;color:var(--ink);padding:.5rem 0}header p,.kicker{color:var(--sub)}body{background:white}section{break-inside:avoid}}
+h3{font-size:1.25rem;margin:1.35rem 0 .45rem;color:var(--forest)}h4{margin:1.25rem 0 .4rem}figure{margin:.7rem 0 1.3rem}figure img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:.45rem;background:#fff}figcaption{color:var(--sub);font-size:.85rem;margin:.36rem .1rem}details{margin:.55rem 0 1rem;border:1px solid var(--rule);border-radius:.45rem;padding:.42rem .7rem}summary{cursor:pointer;color:var(--forest);font-weight:650}pre{padding:.65rem;overflow:auto;background:#eff5f0;border-radius:.35rem;font-size:.87rem;max-height:24rem}code{font-family:ui-monospace,Menlo,monospace}p:has(img){margin:.62rem 0 1.15rem}p img{max-width:100%;height:auto;border:1px solid var(--rule);border-radius:.45rem;padding:.35rem;background:#fff}a.zoom-img{display:block}a.zoom-img img{display:block;width:100%;min-height:2rem;object-fit:contain}a.zoom-img img[src$=".svg"]{min-height:7rem}</style>
+<link rel="stylesheet" href="replay/player.css">
+<script src="replay/player.js" defer></script>
+</head>
+<body>
+<header><div class="wrap"><div class="top"><span class="kicker">METACIRCLE · 周会静态演示</span><a class="download" href="./task-infra-v1.md" download>下载 Markdown</a></div>
+<h1>meta-model产品v1</h1><p>从一张题卡，到一条可复验的架构搜索结果。</p></div></header>
+<nav aria-label="演示目录"><div class="wrap"><a href="#architecture">体系架构</a><a href="#demo">实测演化</a><a href="#replay">逐帧回放</a><a href="#mechanics">搜索规则</a><a href="#results">阶段结果</a><a href="#next">接下来征集</a></div></nav>
+<main class="wrap"><section id="architecture"><h2>1. 体系架构：每一层管什么</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="实验说明表"><table>
+<thead>
+<tr class="header">
+<th>层</th>
+<th>它决定什么</th>
+<th>OpenTS 例子</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>范畴</td>
+<td>实验的输入、输出契约</td>
+<td>给定多变量历史窗口，输出未来 96 步</td>
+</tr>
+<tr class="even">
+<td>题卡 / 环境</td>
+<td>具体数据、TRAIN / DEV 划分、指标、预算、运行入口</td>
+<td>ETTh1、历史窗口 512、DEV 均方误差</td>
+</tr>
+<tr class="odd">
+<td>CFG</td>
+<td>哪些算子和连接合法；把合法 JSON 编译成可执行 Python</td>
+<td>卷积、MLP、注意力和直通可以重组；这次确实改了分支</td>
+</tr>
+<tr class="even">
+<td>Baseline</td>
+<td>已有配置可当<strong>起点</strong>；同协议实测可当<strong>参照</strong></td>
+<td>本轮 H0 是仓库默认；H1–H3
+是合法池抽取，不是贡献者基线或跨题冠军</td>
+</tr>
+<tr class="odd">
+<td>元模型</td>
+<td>用已有成绩预测哪些合法候选值得先训；不决定合法性，也不替代实测</td>
+<td>本例使用 ExtraTrees，是 V1 的一种排序器</td>
+</tr>
+</tbody>
+</table></div>
+<p>搜索起点和基线是两个角色：同一个模型可以同时担当两者。跨题只迁移配置或结构，不能搬成绩；同协议才能比较胜负。旧实验确实把
+AQShunyi-h96 的历史冠军映射到 ETT 语法，但它不是本轮四路之一。</p>
+</section>
+<section id="demo"><h2>2. 演化演示：ETTh1，第 9 轮</h2><div class="case-sum"><div><b>48 → 8</b><span>合法候选 → 实训</span></div><div><b>8 → 4</b><span>内部算子数</span></div><div><b>−2.22%</b><span>验证误差变化</span></div></div>
+<ul>
+<li><strong>生成</strong>：H0 从自己的父代构造 48
+个合法变体。四路开局共用本题 68
+条历史实测分数，但分别保留自己的父代。</li>
+<li><strong>筛选</strong>：只训练预测误差最低的 8 个。预测第 1 的实测为
+<strong>0.751176</strong>，比父代差；预测第 8 的实测为
+<strong>0.676438</strong>，是这批 8 个里唯一打败父代的候选。</li>
+<li><strong>更新</strong>：替换一个专家，把「分块 → 时间 MLP → 特征 MLP
+→ 特征 MLP →
+时间卷积」改成「换一个分块方案后直接输出」。另外两个专家不动，内部算子
+<strong>8 → 4</strong>。同型号 A100、同训练种子、同曝光，DEV MSE
+<strong>0.691796 → 0.676438（−2.22%）</strong>。</li>
+</ul>
+</section>
+<section id="replay" class="cfg-replay" aria-labelledby="replay-title">
+ <h2 id="replay-title">逐帧回放：四路架构怎么变</h2>
+ <p class="replay-intro">选题目和搜索线，每帧只展示当前采纳的架构。没换父结构的轮次跳过，但该轮的候选成绩保留在下方曲线。</p>
+ <div data-app>
+  <div class="replay-select"><label>题目 <select id="replay-dataset"></select></label><label>搜索线 <select id="replay-head"></select></label><span id="replay-count"></span></div>
+  <div class="replay-controls" aria-label="回放控制">
+   <button id="replay-prev" type="button">上一帧</button><button id="replay-play" type="button" class="replay-primary" aria-pressed="false">播放</button><button id="replay-next" type="button">下一帧</button>
+   <label class="replay-slider">进度 <input id="replay-seek" type="range" min="0" max="0" value="0"><output id="replay-position" for="replay-seek">—</output></label>
+  </div>
+  <h3 id="replay-step" tabindex="-1"></h3>
+  <div id="replay-delta" class="replay-delta" aria-live="polite"></div>
+  <p id="replay-edits" class="replay-edits" hidden></p>
+  <div class="replay-diagrams" id="replay-diagrams">
+   <figure id="replay-after"><figcaption id="replay-after-caption"></figcaption><a aria-label="打开当前架构原图" target="_blank" rel="noopener"><img alt="当前架构图"></a></figure>
+  </div>
+  <div class="replay-chart-wrap"><h4>验证误差与已探明最低值</h4><p id="replay-chart-summary"></p><div id="replay-chart" class="replay-chart"></div><p class="replay-legend"><span>深绿线：本路累计最优</span><span>散点：截至本次快照，已结算轮次的所有候选（本路较深）</span><span>橙虚线：全题新候选已测最低，不是理论下限</span></p></div>
+  <details id="replay-diff-block" hidden><summary>查看这一帧的 JSON 改动</summary><pre id="replay-diff" tabindex="0" aria-label="JSON 差异"></pre></details>
+  <details id="replay-json-block"><summary>查看当前完整 JSON</summary><pre id="replay-json-after" tabindex="0"></pre></details>
+  <noscript>逐帧回放需要启用 JavaScript。前面的实测例子和后面的静态图表仍可查看。</noscript>
+  <p id="replay-error" role="status" hidden>回放数据暂未加载，请刷新重试；阶段结果里的静态图表和 JSON 仍可查看。</p>
+ </div>
+</section>
+
+<section id="mechanics"><h2>3. 技术细节：真跑哪些，怎么更新</h2>
+<p>每题预算 <strong>4 × 8 × 128＝4,096
+次实训</strong>。每路用自己的实测最优更新父代；各路共享成绩，不共享父代。曲线只计已闭合轮的有效实测。</p>
+</section>
+<section id="results"><h2>4. 指标：现在可以下什么结论</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="实验说明表"><table>
+<thead>
+<tr class="header">
+<th>题目</th>
+<th style="text-align: right;">已闭合评测（15:11–15:13 快照）</th>
+<th style="text-align: right;">默认起点 → 四路最佳</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ETTh1</td>
+<td style="text-align: right;">800 / 4,096</td>
+<td style="text-align: right;">0.735723 →
+<strong>0.676438</strong>（H0）</td>
+</tr>
+<tr class="even">
+<td>ETTm1</td>
+<td style="text-align: right;">896 / 4,096</td>
+<td style="text-align: right;">0.360427 →
+<strong>0.352958</strong>（H3，随机合法起点）</td>
+</tr>
+<tr class="odd">
+<td>Weather</td>
+<td style="text-align: right;">704 / 4,096</td>
+<td style="text-align: right;">0.427053 →
+<strong>0.362810</strong>（H0）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>已跑通</strong>：这三题有真实「编译、训练、评估、更新」闭环。<strong>尚未证明</strong>：比旧模板、强基线或
+SOTA‑Alchemy
+更强。历史参照数字不能和本轮直接判输赢；要锁住数据划分、归一化、种子、卡型和训练曝光再测。</p>
+<h3 id="四路搜索曲线">四路搜索曲线</h3>
+<p>网页另有<a
+href="./#replay">四路演化回放</a>，只显示实际替换父结构的步骤。</p>
+<p>每题一张，每张横排
+H0–H3。空心点是本路起点，虚线是默认起点成绩，实线是累计最低误差。</p>
+<p><a class="zoom-img" href="assets/etth1-heads.png" aria-label="打开原图"><img src="assets/etth1-heads.png" alt="ETTh1 的四路搜索曲线" /></a></p>
+<p><a class="zoom-img" href="assets/ettm1-heads.png" aria-label="打开原图"><img src="assets/ettm1-heads.png" alt="ETTm1 的四路搜索曲线" /></a></p>
+<p><a class="zoom-img" href="assets/weather-heads.png" aria-label="打开原图"><img src="assets/weather-heads.png"
+alt="Weather 的四路搜索曲线" /></a></p>
+<h3 id="图中快照的最佳架构">图中快照的最佳架构</h3>
+<p>以下是这一快照的最佳候选，不是耗尽 4,096 次后的最终结果。</p>
+<h4 id="etth1--h0-第-9-轮--dev-mse-0676438">ETTh1 · H0 第 9 轮 · DEV MSE
+0.676438</h4>
+<p>保留复杂分支和恒等专家，新增分块直通。图只展开 JSON
+里搜索到的专家；宿主内部未展开。 <a class="zoom-img" href="assets/etth1.svg" aria-label="打开原图"><img src="assets/etth1.svg"
+alt="ETTh1 最佳架构" /></a> <a href="assets/etth1.json">原始 JSON</a></p>
+<details><summary>展开原始 JSON</summary>
+
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;experts&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;decompose&quot;</span><span class="fu">:</span> <span class="kw">false</span><span class="fu">,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;nodes&quot;</span><span class="fu">:</span> <span class="ot">[]</span><span class="fu">,</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;outputs&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>        <span class="ot">[</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;s0&quot;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>      <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;views&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        <span class="fu">{</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;patch&quot;</span><span class="fu">,</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;rank&quot;</span><span class="fu">:</span> <span class="dv">3</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        <span class="fu">}</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>      <span class="ot">]</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;decompose&quot;</span><span class="fu">:</span> <span class="kw">false</span><span class="fu">,</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;nodes&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>        <span class="fu">{</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;inputs&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;s0&quot;</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>          <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;op&quot;</span><span class="fu">:</span> <span class="st">&quot;feature_mlp&quot;</span><span class="fu">,</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;stream&quot;</span><span class="fu">:</span> <span class="dv">0</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>        <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>        <span class="fu">{</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;inputs&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;n0&quot;</span><span class="ot">,</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;s0&quot;</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>          <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;op&quot;</span><span class="fu">:</span> <span class="st">&quot;temporal_cnn&quot;</span><span class="fu">,</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;stream&quot;</span><span class="fu">:</span> <span class="dv">0</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>        <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>        <span class="fu">{</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;inputs&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;s0&quot;</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>          <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;op&quot;</span><span class="fu">:</span> <span class="st">&quot;feature_mlp&quot;</span><span class="fu">,</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;stream&quot;</span><span class="fu">:</span> <span class="dv">0</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>        <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>        <span class="fu">{</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;inputs&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;n1&quot;</span><span class="ot">,</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;n2&quot;</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>          <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;op&quot;</span><span class="fu">:</span> <span class="st">&quot;temporal_cnn&quot;</span><span class="fu">,</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;stream&quot;</span><span class="fu">:</span> <span class="dv">0</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>        <span class="fu">}</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>      <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;outputs&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>        <span class="ot">[</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;n3&quot;</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>      <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;views&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>        <span class="fu">{</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;patch&quot;</span><span class="fu">,</span></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;rank&quot;</span><span class="fu">:</span> <span class="dv">0</span></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>        <span class="fu">}</span></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>      <span class="ot">]</span></span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;identity&quot;</span></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;family&quot;</span><span class="fu">:</span> <span class="st">&quot;duet&quot;</span></span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+</details>
+
+<h4 id="ettm1--h3-第-13-轮--dev-mse-0352958">ETTm1 · H3 第 13 轮 · DEV
+MSE 0.352958</h4>
+<p>时间卷积与时间 MLP 并联，再进入一个时间 MLP；其余两个专家为恒等。
+<a class="zoom-img" href="assets/ettm1.svg" aria-label="打开原图"><img src="assets/ettm1.svg" alt="ETTm1 最佳架构" /></a> <a
+href="assets/ettm1.json">原始 JSON</a></p>
+<details><summary>展开原始 JSON</summary>
+
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;experts&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;decompose&quot;</span><span class="fu">:</span> <span class="kw">false</span><span class="fu">,</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;nodes&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        <span class="fu">{</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;inputs&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;s0&quot;</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>          <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;op&quot;</span><span class="fu">:</span> <span class="st">&quot;temporal_cnn&quot;</span><span class="fu">,</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;stream&quot;</span><span class="fu">:</span> <span class="dv">0</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>        <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>        <span class="fu">{</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;inputs&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;s0&quot;</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>          <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;op&quot;</span><span class="fu">:</span> <span class="st">&quot;temporal_mlp&quot;</span><span class="fu">,</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;stream&quot;</span><span class="fu">:</span> <span class="dv">0</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>        <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>        <span class="fu">{</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;inputs&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;n0&quot;</span><span class="ot">,</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;n1&quot;</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>          <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;op&quot;</span><span class="fu">:</span> <span class="st">&quot;temporal_mlp&quot;</span><span class="fu">,</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;stream&quot;</span><span class="fu">:</span> <span class="dv">0</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>        <span class="fu">}</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>      <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;outputs&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>        <span class="ot">[</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;n2&quot;</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>      <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;views&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>        <span class="fu">{</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;patch&quot;</span><span class="fu">,</span></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;rank&quot;</span><span class="fu">:</span> <span class="dv">4</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>        <span class="fu">}</span></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>      <span class="ot">]</span></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;identity&quot;</span></span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;identity&quot;</span></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;family&quot;</span><span class="fu">:</span> <span class="st">&quot;duet&quot;</span></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+</details>
+
+<h4 id="weather--h0-第-22-轮--dev-mse-0362810">Weather · H0 第 22 轮 ·
+DEV MSE 0.362810</h4>
+<p>块长和步幅均为 96，宽度 32；三个配置位中只有中间的 linear
+是有效算子。 <a class="zoom-img" href="assets/weather.svg" aria-label="打开原图"><img src="assets/weather.svg" alt="Weather 最佳架构" /></a> <a
+href="assets/weather.json">原始 JSON</a></p>
+<details><summary>展开原始 JSON</summary>
+
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;dropout&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;ffn&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;head&quot;</span><span class="fu">:</span> <span class="st">&quot;flatten&quot;</span><span class="fu">,</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;layers&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;op&quot;</span><span class="fu">:</span> <span class="st">&quot;none&quot;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;op&quot;</span><span class="fu">:</span> <span class="st">&quot;linear&quot;</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;op&quot;</span><span class="fu">:</span> <span class="st">&quot;none&quot;</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;norm&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;affine&quot;</span><span class="fu">:</span> <span class="kw">false</span><span class="fu">,</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;center&quot;</span><span class="fu">:</span> <span class="st">&quot;none&quot;</span><span class="fu">,</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;restore&quot;</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;scale&quot;</span><span class="fu">:</span> <span class="kw">false</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;tokens&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;channel&quot;</span><span class="fu">:</span> <span class="st">&quot;vt&quot;</span><span class="fu">,</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;patch&quot;</span><span class="fu">:</span> <span class="dv">96</span><span class="fu">,</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;pos&quot;</span><span class="fu">:</span> <span class="st">&quot;learned&quot;</span><span class="fu">,</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;stride&quot;</span><span class="fu">:</span> <span class="dv">96</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;width&quot;</span><span class="fu">:</span> <span class="dv">32</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+</details>
+
+</section>
+<section id="next"><h2>5. 下一步：征集环境和元模型</h2>
+<ul>
+<li><strong>提题的人交</strong>：一个可跑环境、训练与验证划分、指标、预算，以及至少一个可复现的本题强基线。基线附配置和运行入口，不只贴论文分数。</li>
+<li><strong>做搜索的人交</strong>：把「贡献者基线」「其他任务的结构」「随机合法配置」分成三组，在相同预算下比较。元模型再和纯随机比较，看需要多少次实训才能到同一分数。</li>
+</ul>
+</section></main></body></html>
