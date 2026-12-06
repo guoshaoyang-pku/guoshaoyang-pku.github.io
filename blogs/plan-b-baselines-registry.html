@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Baseline 版本浏览器 · 100 × (v0 / v1 / v2)</title>
+<title>Baseline 版本浏览器 · Plan B v4</title>
 <style>
 :root{
   --bg:#F5F2EA;
@@ -644,7 +644,7 @@ td.name-cell{
   <form class="gate-form" id="gate-form">
     <input id="gh-token-input" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴 GitHub Token（ghp_... 或 github_pat_...）" required>
     <div class="gate-row">
-      <label class="gate-check"><input id="gh-remember" type="checkbox" checked> 在当前浏览器记住 Token</label>
+      <label class="gate-check"><input id="gh-remember" type="checkbox"> 在当前浏览器记住 Token</label>
       <button id="gate-submit" class="gate-btn" type="submit">验证并加载</button>
     </div>
     <div class="gate-err" id="gate-err"></div>
@@ -658,7 +658,7 @@ td.name-cell{
   <div class="topbar">
     <div class="topbar-left">
       <h1>Baseline 版本浏览器</h1>
-      <span class="sub-mono" id="top-count">100 架构 · 13 CFG</span>
+      <span class="sub-mono" id="top-count">架构记录</span>
     </div>
     <div class="topbar-right"><a class="jump-link" href="#len-table">↓ 跳转底部码长对照表</a><button id="btn-reload-data" class="auth-btn" type="button">刷新数据</button><button id="btn-logout" class="auth-btn" type="button">退出 / 清除 Token</button></div>
   </div>
@@ -669,7 +669,7 @@ td.name-cell{
         <input id="q" type="search" placeholder="搜索 B001 / 名称 / 挑战 / 算子...">
         <div class="rail-row">
           <select id="dom-select"></select>
-          <span class="rail-count" id="rail-count">100</span>
+          <span class="rail-count" id="rail-count"></span>
         </div>
       </div>
       <div class="v-tabs" id="v-tabs"></div>
@@ -711,10 +711,10 @@ td.name-cell{
       <h2>码长对照表（点击行或单元格可定位到上方选项卡）</h2>
       <div class="matrix-controls">
         <select id="sort">
-          <option value="id">排序：编号 B001 → B100</option>
-          <option value="v2_asc">排序：v2 码长 ↑</option>
-          <option value="v2_desc">排序：v2 码长 ↓</option>
-          <option value="delta_desc">排序：压缩收益 (v0 → v2) ↓</option>
+          <option value="id">排序：Baseline 编号</option>
+          <option value="v4_asc">排序：v4 码长 ↑</option>
+          <option value="v4_desc">排序：v4 码长 ↓</option>
+          <option value="delta_desc">排序：压缩收益 (v0 → v3) ↓</option>
           <option value="v0_desc">排序：v0 码长 ↓</option>
         </select>
       </div>
@@ -728,8 +728,8 @@ td.name-cell{
             <th>CFG 域</th>
             <th>v0 最初版本</th>
             <th>v1 Bench v2</th>
-            <th>v2 Plan B</th>
-            <th>Δ (v2 − v0)</th>
+            <th>Plan B v4</th>
+            <th>Δ (v4 − v0)</th>
           </tr>
         </thead>
         <tbody id="len-rows"></tbody>
@@ -743,21 +743,22 @@ td.name-cell{
 <div id="py-popover" role="tooltip" hidden></div>
 
 <script>
-const GH_DATA_URL = 'https://api.github.com/repos/MetaCircleAI/task-infra/contents/registry_data.json?ref=plan-b-registry-data';
+const GH_DATA_URL = 'https://api.github.com/repos/MetaCircleAI/task-infra/contents/registry_data_v4.json?ref=plan-b-registry-data';
 const TOKEN_STORAGE_KEY = 'metacircle_task_infra_gh_token';
-let DATA = {versions: ['v0_origin', 'v1_bench', 'v2_plan_b'], count: 0, rows: []};
+let DATA = {versions: ['v0_origin', 'v1_bench', 'v4_plan_b'], count: 0, rows: []};
 let COLS = DATA.versions;
 
 const VER_LABEL = {
   v0_origin: 'v0 最初版本',
   v1_bench: 'v1 Bench v2',
-  v2_plan_b: 'v2 Plan B',
+  v4_plan_b: 'Plan B v4',
 };
 const STATUS_INFO = {
   origin_file: ['ok', '原始文件'],
   bench_migrated: ['ok', '零差异迁移'],
   plan_b_translated: ['ok', 'Plan B 翻译'],
   plan_b_example: ['ok', 'Plan B 样例'],
+  plan_b_historical: ['warn', '历史 Plan B 样例'],
   bench_adapter_canonical: ['warn', '契约 fixture'],
   plan_b_structural_fallback: ['warn', '结构兜底'],
   origin_unavailable: ['warn', '无原文件'],
@@ -768,7 +769,7 @@ const STATUS_INFO = {
 
 let domain = 'ALL';
 let selectedId = DATA.rows[0]?.b_id || 'B001';
-let selectedCol = 'v2_plan_b';
+let selectedCol = 'v4_plan_b';
 let showSvg = true;
 let showJson = true;
 let showRawMmd = false;
@@ -871,9 +872,9 @@ const MACRO_DOCS = {
   },
   repeat: {
     kind: 'Macro · Repeat',
-    desc: '按顺序重复堆叠同一组子模块 N 次（计划改为平铺列表 [N, op1, op2, ...]）。',
-    py: 'for _ in range(n):\n    for op in ops:\n        x = op(x)',
-    note: 'n=1 属于冗余包装；交替层（如 GShard）应按周期合并。'
+    desc: '平铺列表 [N, op1, op2, ...]，N ≥ 2。',
+    py: 'for iteration in range(n):\n    for position, op in enumerate(body):\n        x = execute(op, x, first if iteration == position == 0 else {})',
+    note: 'first 只覆写首轮第一个模块调用的参数。'
   },
   define_module: {
     kind: 'Macro · Module Def',
@@ -882,8 +883,8 @@ const MACRO_DOCS = {
   },
   residual: {
     kind: 'Topology · Skip',
-    desc: '残差连接：默认标准 pre-norm 残差 x + f(norm(x))，也可指定 post-norm / mHC / AttnRes。',
-    py: '# Standard Pre-Norm:\nx = x + sublayer(norm(x))\n# Post-Norm:\nx = norm(x + sublayer(x))',
+    desc: '主支路与显式 shortcut 分支相加。空 shortcut 保持原输入。',
+    py: 'main = branch(x)\nskip = shortcut(x) if shortcut else x\ny = main + skip',
   },
   branch: {
     kind: 'Topology · Multi-Branch',
@@ -894,7 +895,7 @@ const MACRO_DOCS = {
     kind: 'Topology · Concat',
     desc: '沿通道或特征维拼接多个张量。',
     py: 'y = torch.cat([x1, x2, ...], dim=axis)',
-    note: 'Raw Matrix 全称：concatenation。'
+    note: 'Raw Matrix 全称：concatenate。'
   },
   add: {
     kind: 'Topology · Add',
@@ -1024,11 +1025,24 @@ const MACRO_DOCS = {
     py: 'y = F.gelu(x)',
   },
 };
+Object.assign(MACRO_DOCS, {
+  convolution: MACRO_DOCS.conv,
+  multilayer_perceptron: MACRO_DOCS.mlp,
+  normalization: MACRO_DOCS.norm,
+  concatenate: MACRO_DOCS.concat,
+  embedding: MACRO_DOCS.embed,
+  language_model_head: MACRO_DOCS.lm_head,
+  activation_func: {
+    kind: 'Op · Activation',
+    desc: '对每个元素应用指定的非线性函数。',
+    py: 'y = torch.nn.functional.silu(x)  # kind: silu',
+  },
+});
 
 function highlightJson(obj){
   const raw = formatJson(obj, 0);
   return esc(raw).replace(
-    /(&quot;(?:\.|[^&]|&(?!quot;))*&quot;)(\s*:)?|(true|false|null)|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g,
+    /(&quot;(?:\\.|[^&]|&(?!quot;))*&quot;)(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g,
     (m, strLit, colon, boolLit) => {
       if (strLit){
         const rawTok = strLit.slice(6, -6);
@@ -1145,14 +1159,14 @@ function filteredRows(){
   const q = document.getElementById('q').value.trim().toLowerCase();
   const sort = document.getElementById('sort').value;
   let rows = DATA.rows.filter(r => (domain==='ALL' || r.domain===domain) &&
-    (!q || (r.b_id+' '+r.name+' '+r.domain+' '+(r.challenge||'')+' '+(r.baseline_id||'')+' '+JSON.stringify(r.cells.v2_plan_b.json||'')).toLowerCase().includes(q)));
-  if (sort === 'v2_asc') rows = rows.slice().sort((a,b)=>(a.cells.v2_plan_b.metrics?.total||0)-(b.cells.v2_plan_b.metrics?.total||0));
-  else if (sort === 'v2_desc') rows = rows.slice().sort((a,b)=>(b.cells.v2_plan_b.metrics?.total||0)-(a.cells.v2_plan_b.metrics?.total||0));
+    (!q || (r.b_id+' '+r.name+' '+r.domain+' '+(r.challenge||'')+' '+(r.baseline_id||'')+' '+JSON.stringify(r.cells.v4_plan_b.json||'')).toLowerCase().includes(q)));
+  if (sort === 'v4_asc') rows = rows.slice().sort((a,b)=>(a.cells.v4_plan_b.metrics?.total||0)-(b.cells.v4_plan_b.metrics?.total||0));
+  else if (sort === 'v4_desc') rows = rows.slice().sort((a,b)=>(b.cells.v4_plan_b.metrics?.total||0)-(a.cells.v4_plan_b.metrics?.total||0));
   else if (sort === 'v0_desc') rows = rows.slice().sort((a,b)=>(b.cells.v0_origin.metrics?.total||0)-(a.cells.v0_origin.metrics?.total||0));
   else if (sort === 'delta_desc'){
     rows = rows.slice().sort((a,b)=>{
-      const da = (a.cells.v0_origin.metrics?.total||0) - (a.cells.v2_plan_b.metrics?.total||0);
-      const db = (b.cells.v0_origin.metrics?.total||0) - (b.cells.v2_plan_b.metrics?.total||0);
+      const da = (a.cells.v0_origin.metrics?.total||0) - (a.cells.v4_plan_b.metrics?.total||0);
+      const db = (b.cells.v0_origin.metrics?.total||0) - (b.cells.v4_plan_b.metrics?.total||0);
       return db - da;
     });
   }
@@ -1215,6 +1229,8 @@ function renderStage(){
       <span class="meta-name">${esc(row.name)}</span>
       <span class="dom-pill">${esc(row.domain)}</span>
       ${cell.source_ref ? `<span class="meta-src">${esc(cell.source_ref)}</span>` : ''}
+      ${cell.executable ? `<span class="meta-src"
+          title="${esc(cell.executable.structural_sha256)}">可执行 Plan B · ${cell.executable.nodes} 个节点</span>` : ''}
     </div>
     <div class="meta-metrics">${metricsHtml}</div>
   `;
@@ -1241,8 +1257,8 @@ function renderStage(){
 }
 
 function renderMatrix(rows){
-  const sums = {v0_origin: 0, v1_bench: 0, v2_plan_b: 0};
-  const cnts = {v0_origin: 0, v1_bench: 0, v2_plan_b: 0};
+  const sums = {v0_origin: 0, v1_bench: 0, v4_plan_b: 0};
+  const cnts = {v0_origin: 0, v1_bench: 0, v4_plan_b: 0};
 
   document.getElementById('len-rows').innerHTML = rows.map(r => {
     const cellsHtml = COLS.map(c => {
@@ -1252,7 +1268,7 @@ function renderMatrix(rows){
       const val = m ? `${m.total}<small>C${m.C}·A${m.A}</small>` : '—';
       return `<td class="num ${isAct?'active-cell':''}" data-id="${esc(r.b_id)}" data-col="${c}">${val}</td>`;
     }).join('');
-    const m0 = r.cells.v0_origin.metrics, m2 = r.cells.v2_plan_b.metrics;
+    const m0 = r.cells.v0_origin.metrics, m2 = r.cells.v4_plan_b.metrics;
     let deltaCell = '<td class="num">—</td>';
     if (m0 && m2){
       const d = m2.total - m0.total;
@@ -1274,8 +1290,8 @@ function renderMatrix(rows){
     <td colspan="3">当前筛选均值（${rows.length} 条）</td>
     <td class="num">${avg('v0_origin')}</td>
     <td class="num">${avg('v1_bench')}</td>
-    <td class="num">${avg('v2_plan_b')}</td>
-    <td class="num">${(cnts.v0_origin && cnts.v2_plan_b) ? ((sums.v2_plan_b/cnts.v2_plan_b - sums.v0_origin/cnts.v0_origin).toFixed(1)) : '—'}</td>
+    <td class="num">${avg('v4_plan_b')}</td>
+    <td class="num">${(cnts.v0_origin && cnts.v4_plan_b) ? ((sums.v4_plan_b/cnts.v4_plan_b - sums.v0_origin/cnts.v0_origin).toFixed(1)) : '—'}</td>
   </tr>`;
 }
 
@@ -1375,7 +1391,7 @@ window.addEventListener('scroll', ()=>{ pyPop.hidden = true; }, true);
 
 function hydrateApp(payload){
   DATA = payload;
-  COLS = DATA.versions || ['v0_origin', 'v1_bench', 'v2_plan_b'];
+  COLS = DATA.versions || ['v0_origin', 'v1_bench', 'v4_plan_b'];
   selectedId = DATA.rows[0]?.b_id || 'B001';
   svgCache.clear();
   jsonHtmlCache.clear();
@@ -1422,7 +1438,10 @@ async function loadWithToken(token, save){
       throw new Error(`拉取失败（HTTP ${res.status}）。`);
     }
     const payload = await res.json();
-    if (!payload || !Array.isArray(payload.rows)){
+    if (!payload || payload.schema !== 'baseline-registry-reader/4.0' ||
+          !Array.isArray(payload.rows) || payload.count !== 98 || payload.count !== payload.rows.length ||
+          new Set(payload.rows.map(row => row.b_id)).size !== payload.count ||
+          !payload.rows.every(row => row.cells?.v4_plan_b?.json?.format === 'plan-b/4.0')){
       throw new Error('返回数据格式异常。');
     }
     activeToken = token.trim();
@@ -1451,7 +1470,7 @@ document.getElementById('gate-form').addEventListener('submit', ev => {
 
 document.getElementById('btn-logout').addEventListener('click', () => {
   activeToken = '';
-  DATA = {versions: ['v0_origin', 'v1_bench', 'v2_plan_b'], count: 0, rows: []};
+  DATA = {versions: ['v0_origin', 'v1_bench', 'v4_plan_b'], count: 0, rows: []};
   svgCache.clear();
   jsonHtmlCache.clear();
   try { localStorage.removeItem(TOKEN_STORAGE_KEY); } catch {}
