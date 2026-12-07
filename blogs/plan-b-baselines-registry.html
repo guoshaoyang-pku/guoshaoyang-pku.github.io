@@ -108,6 +108,36 @@ h1{
   display:flex;
   gap:6px;
 }
+.source-tabs{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:4px;
+}
+.src-btn{
+  border:1px solid var(--line-strong);
+  background:var(--panel);
+  color:var(--mute);
+  border-radius:7px;
+  padding:5px 4px;
+  font:600 12.5px/1.2 var(--sans);
+  cursor:pointer;
+  text-align:center;
+  white-space:nowrap;
+}
+.src-btn:hover{color:var(--ink);background:var(--bg)}
+.src-btn.on{
+  background:var(--ink);
+  color:#FFFDF8;
+  border-color:var(--ink);
+}
+.liu-pill{
+  font:700 10.5px/1 var(--sans);
+  padding:2px 5px;
+  border-radius:4px;
+  background:#FBE9E3;
+  color:#9A3B22;
+  border:1px solid #E7C2B6;
+}
 input,select{
   border:1px solid var(--line-strong);
   border-radius:7px;
@@ -667,6 +697,11 @@ td.name-cell{
     <aside class="v-rail">
       <div class="rail-filters">
         <input id="q" type="search" placeholder="搜索 B001 / 名称 / 挑战 / 算子...">
+        <div class="source-tabs" id="source-tabs" role="tablist" aria-label="架构来源">
+          <button class="src-btn on" data-src="ALL" type="button">全部</button>
+          <button class="src-btn" data-src="LIU" type="button">刘子鸣</button>
+          <button class="src-btn" data-src="OWN" type="button">自有</button>
+        </div>
         <div class="rail-row">
           <select id="dom-select"></select>
           <span class="rail-count" id="rail-count"></span>
@@ -771,6 +806,32 @@ const STATUS_INFO = {
   origin_missing: ['bad', '缺失'],
 };
 
+const CANONICAL_13_CFGS = [
+  'Vision', 'OpenTS', 'NLP', 'Sequence', 'ImageGen', 'Operator',
+  'Dynamics', 'Geo/hydro', 'Graph/set', 'Tabular', 'Math', 'Optim/search', 'Policy'
+];
+function isLiuArch(r){
+  return /^\d{3}\s/.test(r?.name || '');
+}
+function canonicalCfgFamily(r){
+  const g = ((r?.cells?.v4_plan_b?.json?.grammar) || (r?.cells?.v4_plan_b?.grammar_id) || '').toLowerCase();
+  const d = (r?.domain || '').toLowerCase();
+  if (/^(vision|bbbc|nis3d|fmd|geoplant)/.test(g) || d.includes('vision')) return 'Vision';
+  if (/^(opents|timeseries|ecg-|mcmaze-)/.test(g) || d.includes('opents') || d.includes('timeseries') || d.includes('neuro')) return 'OpenTS';
+  if (/^nlp-/.test(g) || d.includes('nlp')) return 'NLP';
+  if (/^(seq-ext|meltome|dna-regulatory|flip2|gfp-|splice-|uniprot|swissprot|protein-)/.test(g) || d === 'sequence') return 'Sequence';
+  if (/^gen-cfg/.test(g) || d.includes('imagegen') || d.includes('gen-cfg')) return 'ImageGen';
+  if (/^(operator|ai4s|quantum-cfg)/.test(g) || d.includes('operator') || d.includes('quantum') || d.includes('ai4s')) return 'Operator';
+  if (/^(dynamics-cfg|world-cfg)/.test(g) || d.includes('dynamics') || d.includes('world')) return 'Dynamics';
+  if (/^geo-hydro-cfg/.test(g) || d.includes('geo') || d.includes('hydro')) return 'Geo/hydro';
+  if (/^(graph-set-cfg|cyp1a2|dual-view-molecular|norman-)/.test(g) || d.includes('graph')) return 'Graph/set';
+  if (/^(tabular-cfg|quant-|ml_prototypes)/.test(g) || d.includes('tabular')) return 'Tabular';
+  if (/^math-cfg/.test(g) || d.includes('math')) return 'Math';
+  if (/^optim-cfg/.test(g) || d.includes('optim')) return 'Optim/search';
+  if (/^policy-cfg/.test(g) || d.includes('policy') || d.includes('supermimic')) return 'Policy';
+  return 'Operator';
+}
+let sourceFilter = 'ALL';
 let domain = 'ALL';
 let selectedId = DATA.rows[0]?.b_id || 'B001';
 let selectedCol = 'v4_plan_b';
@@ -1162,8 +1223,10 @@ function rowById(id){ return DATA.rows.find(r => r.b_id === id) || DATA.rows[0];
 function filteredRows(){
   const q = document.getElementById('q').value.trim().toLowerCase();
   const sort = document.getElementById('sort').value;
-  let rows = DATA.rows.filter(r => (domain==='ALL' || r.domain===domain) &&
-    (!q || (r.b_id+' '+r.name+' '+r.domain+' '+(r.challenge||'')+' '+(r.baseline_id||'')+' '+JSON.stringify(r.cells.v4_plan_b.json||'')).toLowerCase().includes(q)));
+  let rows = DATA.rows.filter(r =>
+    (sourceFilter==='ALL' || (sourceFilter==='LIU' ? r.isLiu : !r.isLiu)) &&
+    (domain==='ALL' || r.cfgFamily===domain) &&
+    (!q || (r.b_id+' '+r.name+' '+r.cfgFamily+' '+r.domain+' '+(r.challenge||'')+' '+(r.baseline_id||'')+' '+JSON.stringify(r.cells.v4_plan_b.json||'')).toLowerCase().includes(q)));
   if (sort === 'v4_asc') rows = rows.slice().sort((a,b)=>(a.cells.v4_plan_b.metrics?.total||0)-(b.cells.v4_plan_b.metrics?.total||0));
   else if (sort === 'v4_desc') rows = rows.slice().sort((a,b)=>(b.cells.v4_plan_b.metrics?.total||0)-(a.cells.v4_plan_b.metrics?.total||0));
   else if (sort === 'v0_desc') rows = rows.slice().sort((a,b)=>(b.cells.v0_origin.metrics?.total||0)-(a.cells.v0_origin.metrics?.total||0));
@@ -1190,7 +1253,8 @@ function renderVerticalTabs(rows){
       <div class="v-tab-main">
         <div class="v-tab-top">
           <span class="bid-tag">${esc(r.b_id)}</span>
-          <span class="dom-pill">${esc(r.domain)}</span>
+          <span class="dom-pill">${esc(r.cfgFamily)}</span>
+          ${r.isLiu ? '<span class="liu-pill">刘</span>' : ''}
         </div>
         <div class="v-tab-name">${esc(r.name)}</div>
       </div>
@@ -1425,7 +1489,7 @@ function renderMatrix(rows){
     return `<tr class="${r.b_id===selectedId?'active-row':''}" data-id="${esc(r.b_id)}">
       <td class="bid-tag">${esc(r.b_id)}</td>
       <td class="name-cell">${esc(r.name)}</td>
-      <td><span class="dom-pill">${esc(r.domain)}</span></td>
+      <td><span class="dom-pill">${esc(r.cfgFamily)}</span>${r.isLiu ? ' <span class="liu-pill">刘</span>' : ''}</td>
       ${cellsHtml}
       ${deltaCell}
     </tr>`;
@@ -1533,21 +1597,40 @@ pyPop.addEventListener('mouseenter', ()=>{ clearTimeout(popHideTimer); });
 pyPop.addEventListener('mouseleave', scheduleHidePyPop);
 window.addEventListener('scroll', ()=>{ pyPop.hidden = true; }, true);
 
+function rebuildDomSelect(){
+  const scoped = DATA.rows.filter(r => sourceFilter === 'ALL' || (sourceFilter === 'LIU' ? r.isLiu : !r.isLiu));
+  const domCounts = new Map(CANONICAL_13_CFGS.map(c => [c, 0]));
+  for (const r of scoped) domCounts.set(r.cfgFamily, (domCounts.get(r.cfgFamily) || 0) + 1);
+  const sorted13 = CANONICAL_13_CFGS.slice().sort((a,b)=>(domCounts.get(b)-domCounts.get(a))||CANONICAL_13_CFGS.indexOf(a)-CANONICAL_13_CFGS.indexOf(b));
+  const sel = document.getElementById('dom-select');
+  sel.innerHTML = ['ALL', ...sorted13].map(d => {
+    const cnt = d === 'ALL' ? scoped.length : domCounts.get(d);
+    const lbl = d === 'ALL' ? `全部 13 个 CFG (${cnt})` : `${d} (${cnt})`;
+    return `<option value="${esc(d)}"${d===domain?' selected':''}>${esc(lbl)}</option>`;
+  }).join('');
+}
+
 function hydrateApp(payload){
   DATA = payload;
+  for (const r of DATA.rows){
+    r.isLiu = isLiuArch(r);
+    r.cfgFamily = canonicalCfgFamily(r);
+  }
   COLS = DATA.versions || ['v0_origin', 'v1_bench', 'v4_plan_b'];
   selectedId = DATA.rows[0]?.b_id || 'B001';
   svgCache.clear();
   jsonHtmlCache.clear();
-  const domCounts = new Map();
-  for (const r of DATA.rows) domCounts.set(r.domain, (domCounts.get(r.domain) || 0) + 1);
-  const domKeys = ['ALL', ...[...domCounts.keys()].sort((a,b)=>(domCounts.get(b)-domCounts.get(a))||a.localeCompare(b))];
-  document.getElementById('dom-select').innerHTML = domKeys.map(d => {
-    const cnt = d === 'ALL' ? DATA.count : domCounts.get(d);
-    const lbl = d === 'ALL' ? `全部 CFG 域 (${cnt})` : `${d} (${cnt})`;
-    return `<option value="${esc(d)}">${esc(lbl)}</option>`;
-  }).join('');
-  document.getElementById('top-count').textContent = `${DATA.count} 架构 · ${domCounts.size} CFG`;
+  const liuCnt = DATA.rows.filter(r => r.isLiu).length;
+  const ownCnt = DATA.rows.length - liuCnt;
+  document.querySelectorAll('#source-tabs .src-btn').forEach(btn => {
+    const k = btn.dataset.src;
+    if (k === 'ALL') btn.textContent = `全部 (${DATA.rows.length})`;
+    else if (k === 'LIU') btn.textContent = `刘子鸣 (${liuCnt})`;
+    else btn.textContent = `自有 (${ownCnt})`;
+    btn.classList.toggle('on', k === sourceFilter);
+  });
+  rebuildDomSelect();
+  document.getElementById('top-count').textContent = `${DATA.count} 架构 · 13 CFG（刘子鸣 ${liuCnt} · 自有 ${ownCnt}）`;
   document.getElementById('auth-gate').hidden = true;
   document.getElementById('app-shell').hidden = false;
   syncViewToggles();
@@ -1632,6 +1715,14 @@ document.getElementById('btn-reload-data').addEventListener('click', () => {
   if (activeToken) loadWithToken(activeToken, Boolean(localStorage.getItem(TOKEN_STORAGE_KEY)));
 });
 
+document.getElementById('source-tabs').addEventListener('click', ev => {
+  const btn = ev.target.closest('.src-btn');
+  if (!btn) return;
+  sourceFilter = btn.dataset.src;
+  document.querySelectorAll('#source-tabs .src-btn').forEach(b => b.classList.toggle('on', b.dataset.src === sourceFilter));
+  rebuildDomSelect();
+  renderAll();
+});
 document.getElementById('dom-select').addEventListener('change', ev => { domain = ev.target.value; renderAll(); });
 document.getElementById('q').addEventListener('input', renderAll);
 document.getElementById('sort').addEventListener('change', renderAll);
