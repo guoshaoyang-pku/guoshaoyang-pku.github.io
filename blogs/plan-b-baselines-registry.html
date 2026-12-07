@@ -729,6 +729,7 @@ td.name-cell{
             <th>v0 最初版本</th>
             <th>v1 Bench v2</th>
             <th>Plan B v4</th>
+            <th>Matrix 1.1</th>
             <th>Δ (v4 − v0)</th>
           </tr>
         </thead>
@@ -744,20 +745,23 @@ td.name-cell{
 
 <script>
 const GH_DATA_URL = 'https://api.github.com/repos/MetaCircleAI/task-infra/contents/registry_data_v4.json?ref=plan-b-registry-data';
+const GH_MATRIX_BASE = 'https://api.github.com/repos/MetaCircleAI/task-infra/contents/';
 const TOKEN_STORAGE_KEY = 'metacircle_task_infra_gh_token';
-let DATA = {versions: ['v0_origin', 'v1_bench', 'v4_plan_b'], count: 0, rows: []};
+let DATA = {versions: ['v0_origin', 'v1_bench', 'v4_plan_b', 'v4_matrix_1_1'], count: 0, rows: []};
 let COLS = DATA.versions;
 
 const VER_LABEL = {
   v0_origin: 'v0 最初版本',
   v1_bench: 'v1 Bench v2',
   v4_plan_b: 'Plan B v4',
+  v4_matrix_1_1: 'Matrix 1.1',
 };
 const STATUS_INFO = {
   origin_file: ['ok', '原始文件'],
   bench_migrated: ['ok', '零差异迁移'],
   plan_b_translated: ['ok', 'Plan B 翻译'],
   plan_b_example: ['ok', 'Plan B 样例'],
+  matrix_1_1_verified: ['ok', 'Matrix 1.1'],
   plan_b_historical: ['warn', '历史 Plan B 样例'],
   bench_adapter_canonical: ['warn', '契约 fixture'],
   plan_b_structural_fallback: ['warn', '结构兜底'],
@@ -1195,6 +1199,139 @@ function renderVerticalTabs(rows){
   }).join('');
 }
 
+function buildDiagramFromPlanB(doc){
+  const nodes = [];
+  const edges = [];
+  let seq = 0;
+  const addNode = (label) => { const id = 'pb' + (seq++); nodes.push([id, label]); return id; };
+  const arch = (doc && doc.arch && typeof doc.arch === 'object') ? doc.arch : (doc || {});
+  const grammar = doc?.grammar || 'plan-b/4.0';
+  const root = addNode(`input · ${grammar}`);
+
+  function shortVal(v){
+    if (v === null || v === undefined) return String(v);
+    if (typeof v !== 'object') return String(v);
+    if (Array.isArray(v)) return `[${v.length}]`;
+    const ks = Object.keys(v);
+    if (ks.length <= 2) return ks.map(k => `${k}:${typeof v[k]==='object'?'…':v[k]}`).join(', ');
+    return `{${ks.slice(0,2).join(',')},…}`;
+  }
+
+  function chainList(prev, items, prefix){
+    let cur = prev;
+    for (let i = 0; i < items.length; i++){
+      const it = items[i];
+      if (it && typeof it === 'object' && Array.isArray(it.repeat)){
+        const [n, ...body] = it.repeat;
+        const inner = body.map(b => typeof b === 'string' ? b : (b.op || b.mix || b.type || shortVal(b))).join(' → ');
+        const nid = addNode(`repeat ×${n}: ${inner}`);
+        edges.push([cur, nid, 'solid', '']);
+        cur = nid;
+      } else if (it && typeof it === 'object' && it.defaults && Array.isArray(it.stages)){
+        const nid = addNode(`stages ×${it.stages.length} (${shortVal(it.defaults)})`);
+        edges.push([cur, nid, 'solid', '']);
+        cur = nid;
+      } else if (typeof it === 'string'){
+        const nid = addNode(it);
+        edges.push([cur, nid, 'solid', '']);
+        cur = nid;
+      } else if (it && typeof it === 'object'){
+        const lbl = it.op || it.mix || it.kind || it.type || (it.h ? `attn(h=${it.h}${it.kv?`,kv=${it.kv}`:''})` : shortVal(it));
+        const nid = addNode(`${prefix ? prefix + ': ' : ''}${lbl}`);
+        edges.push([cur, nid, 'solid', '']);
+        cur = nid;
+      }
+    }
+    return cur;
+  }
+
+  const m = (arch.model && typeof arch.model === 'object') ? arch.model : arch;
+  let tail = root;
+  if (Array.isArray(arch.duet) || (m.family === 'duet' && Array.isArray(m.experts))){
+    const experts = Array.isArray(arch.duet) ? arch.duet : m.experts;
+    const router = addNode(`DUET Router (${experts.length} experts)`);
+    edges.push([root, router, 'solid', '']);
+    const merge = addNode('merge / head');
+    for (let i = 0; i < experts.length; i++){
+      const e = experts[i];
+      if (typeof e === 'string'){
+        const en = addNode(`expert[${i}]: ${e}`);
+        edges.push([router, en, 'solid', '']);
+        edges.push([en, merge, 'solid', '']);
+      } else if (e && typeof e === 'object' && Array.isArray(e.ops || e.steps)){
+        const ops = e.ops || e.steps;
+        const head = addNode(`expert[${i}]: patch(${e.patch_parts ?? e.patch_rank ?? '?'})`);
+        edges.push([router, head, 'solid', '']);
+        const end = chainList(head, ops, '');
+        edges.push([end, merge, 'solid', '']);
+      } else {
+        const en = addNode(`expert[${i}]: ${shortVal(e)}`);
+        edges.push([router, en, 'solid', '']);
+        edges.push([en, merge, 'solid', '']);
+      }
+    }
+    tail = merge;
+  } else if (Array.isArray(m.layers)){
+    tail = chainList(root, m.layers, '');
+  } else if (m.backbone && Array.isArray(m.backbone.stages)){
+    if (m.backbone.stem){
+      const s = addNode(`stem: ${shortVal(m.backbone.stem)}`);
+      edges.push([tail, s, 'solid', '']);
+      tail = s;
+    }
+    tail = chainList(tail, m.backbone.stages, 'stage');
+    if (m.head){
+      const h = addNode(`head: ${shortVal(m.head)}`);
+      edges.push([tail, h, 'solid', '']);
+      tail = h;
+    }
+  } else if (Array.isArray(m.forward)){
+    tail = chainList(root, m.forward, '');
+  } else if (Array.isArray(m.nodes)){
+    tail = chainList(root, m.nodes, '');
+  } else {
+    for (const [k, v] of Object.entries(arch)){
+      if (v && typeof v === 'object' && !Array.isArray(v)){
+        const nid = addNode(`${k}: ${shortVal(v)}`);
+        edges.push([tail, nid, 'solid', '']);
+        tail = nid;
+      } else {
+        const nid = addNode(`${k} = ${shortVal(v)}`);
+        edges.push([tail, nid, 'solid', '']);
+        tail = nid;
+      }
+    }
+  }
+  const out = addNode('output');
+  edges.push([tail, out, 'solid', '']);
+  const mmd = ['flowchart LR', ...nodes.map(([id,l])=>`  ${id}["${String(l).replace(/"/g,'\\"')}"]`), ...edges.map(([a,b])=>`  ${a} --> ${b}`)].join('\n');
+  return {source: 'plan-b/4.0 JSON', nodes, edges, mermaid: mmd};
+}
+
+const matrixLoadInFlight = new Set();
+async function ensureMatrixJson(row, cell){
+  if (cell.json || !cell.matrix_path || !activeToken) return;
+  const key = row.b_id + ':' + cell.matrix_path;
+  if (matrixLoadInFlight.has(key)) return;
+  matrixLoadInFlight.add(key);
+  try {
+    const res = await fetch(GH_MATRIX_BASE + cell.matrix_path + '?ref=plan-b-registry-data', {
+      headers: { 'Authorization': 'Bearer ' + activeToken, 'Accept': 'application/vnd.github.raw' },
+      cache: 'force-cache',
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    cell.json = await res.json();
+    if (selectedId === row.b_id && selectedCol === 'v4_matrix_1_1') renderStage();
+  } catch (err) {
+    if (selectedId === row.b_id && selectedCol === 'v4_matrix_1_1'){
+      document.getElementById('json-wrap').innerHTML = `<div class="sub-mono">加载 Matrix 1.1 JSON 失败：${esc(err?.message || String(err))}</div>`;
+    }
+  } finally {
+    matrixLoadInFlight.delete(key);
+  }
+}
+
+
 function renderStage(){
   const row = rowById(selectedId);
   const cell = row.cells[selectedCol];
@@ -1238,7 +1375,7 @@ function renderStage(){
   // Diagram + JSON
   const svgWrap = document.getElementById('svg-wrap');
   const jsonWrap = document.getElementById('json-wrap');
-  if (!cell.json){
+  if (!cell.json && !cell.matrix_path){
     document.getElementById('svg-title').textContent = '结构图';
     document.getElementById('json-title').textContent = 'JSON 定义';
     svgWrap.innerHTML = `<div class="sub-mono">该版本暂无结构图（${esc(cell.reason || cell.status)}）。</div>`;
@@ -1246,29 +1383,38 @@ function renderStage(){
     return;
   }
 
-  document.getElementById('svg-title').textContent = `结构图 · ${cell.diagram.source} · ${cell.diagram.nodes.length} 节点`;
+  const activeDiagram = (selectedCol === 'v4_plan_b' && cell.json)
+    ? buildDiagramFromPlanB(cell.json)
+    : cell.diagram;
+  document.getElementById('svg-title').textContent = `结构图 · ${activeDiagram.source} · ${activeDiagram.nodes.length} 节点`;
   document.getElementById('btn-mmd-toggle').textContent = showRawMmd ? '切换矢量图' : 'Mermaid 源码';
   svgWrap.innerHTML = showRawMmd
-    ? `<pre style="margin:0;font:13.5px/1.5 var(--mono);white-space:pre-wrap">${esc(cell.diagram.mermaid)}</pre>`
-    : getSvg(row.b_id, selectedCol, cell.diagram);
+    ? `<pre style="margin:0;font:13.5px/1.5 var(--mono);white-space:pre-wrap">${esc(activeDiagram.mermaid)}</pre>`
+    : getSvg(row.b_id, selectedCol, activeDiagram);
 
   document.getElementById('json-title').textContent = `完整 JSON · ${VER_LABEL[selectedCol] || selectedCol}`;
-  jsonWrap.innerHTML = `<pre>${getJsonHtml(row.b_id, selectedCol, cell.json)}</pre>`;
+  if (!cell.json && cell.matrix_path){
+    jsonWrap.innerHTML = `<div class="sub-mono">正在按需拉取 ${esc(cell.matrix_path)} ...</div>`;
+    ensureMatrixJson(row, cell);
+  } else {
+    jsonWrap.innerHTML = `<pre>${getJsonHtml(row.b_id, selectedCol, cell.json)}</pre>`;
+  }
 }
 
 function renderMatrix(rows){
-  const sums = {v0_origin: 0, v1_bench: 0, v4_plan_b: 0};
-  const cnts = {v0_origin: 0, v1_bench: 0, v4_plan_b: 0};
+  const sums = {};
+  const cnts = {};
+  for (const c of COLS){ sums[c] = 0; cnts[c] = 0; }
 
   document.getElementById('len-rows').innerHTML = rows.map(r => {
     const cellsHtml = COLS.map(c => {
-      const m = r.cells[c].metrics;
+      const m = r.cells[c]?.metrics;
       if (m){ sums[c] += m.total; cnts[c] += 1; }
       const isAct = (r.b_id === selectedId && c === selectedCol);
       const val = m ? `${m.total}<small>C${m.C}·A${m.A}</small>` : '—';
       return `<td class="num ${isAct?'active-cell':''}" data-id="${esc(r.b_id)}" data-col="${c}">${val}</td>`;
     }).join('');
-    const m0 = r.cells.v0_origin.metrics, m2 = r.cells.v4_plan_b.metrics;
+    const m0 = r.cells.v0_origin?.metrics, m2 = r.cells.v4_plan_b?.metrics;
     let deltaCell = '<td class="num">—</td>';
     if (m0 && m2){
       const d = m2.total - m0.total;
@@ -1288,9 +1434,7 @@ function renderMatrix(rows){
   const avg = c => cnts[c] ? (sums[c] / cnts[c]).toFixed(1) : '—';
   document.getElementById('len-foot').innerHTML = `<tr>
     <td colspan="3">当前筛选均值（${rows.length} 条）</td>
-    <td class="num">${avg('v0_origin')}</td>
-    <td class="num">${avg('v1_bench')}</td>
-    <td class="num">${avg('v4_plan_b')}</td>
+    ${COLS.map(c => `<td class="num">${avg(c)}</td>`).join('')}
     <td class="num">${(cnts.v0_origin && cnts.v4_plan_b) ? ((sums.v4_plan_b/cnts.v4_plan_b - sums.v0_origin/cnts.v0_origin).toFixed(1)) : '—'}</td>
   </tr>`;
 }
