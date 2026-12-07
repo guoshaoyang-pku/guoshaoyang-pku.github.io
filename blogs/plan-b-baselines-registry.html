@@ -1583,7 +1583,7 @@ async function loadWithToken(token, save){
     }
     const payload = await res.json();
     if (!payload || payload.schema !== 'baseline-registry-reader/4.0' ||
-          !Array.isArray(payload.rows) || payload.count !== 98 || payload.count !== payload.rows.length ||
+          !Array.isArray(payload.rows) || payload.count <= 0 || payload.count !== payload.rows.length ||
           new Set(payload.rows.map(row => row.b_id)).size !== payload.count ||
           !payload.rows.every(row => row.cells?.v4_plan_b?.json?.format === 'plan-b/4.0')){
       throw new Error('返回数据格式异常。');
