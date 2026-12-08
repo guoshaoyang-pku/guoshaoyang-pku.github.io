@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Meta-Model Bench v2 · 30/30 结果与最优架构看板（MetaCircle 授权访问）</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --bg: #FAF8F5;
+    --surface: #FFFFFF;
+    --border: #E8E2D9;
+    --ink: #1F1D1A;
+    --muted: #6E675F;
+    --accent: #C85A32;
+    --accent-soft: #F7EAE4;
+    --hist: #4A6572;
+    --win: #2E7D5B;
+    --win-bg: #E7F4EE;
+    --lag: #B25E18;
+    --lag-bg: #FDF2E7;
+    --err: #B42318;
+    --err-bg: #FEF3F2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 32px 64px;
+    background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    line-height: 1.5;
+  }
+  .hidden { display: none !important; }
+  /* Token Gate */
+  .gate-wrap {
+    max-width: 520px; margin: 72px auto 0;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 32px; box-shadow: 0 8px 30px rgba(31,29,26,0.05);
+  }
+  .gate-wrap h1 { font-size: 21px; margin: 0 0 8px; }
+  .gate-wrap p { font-size: 13.5px; color: var(--muted); margin: 0 0 18px; }
+  .gate-input {
+    width: 100%; padding: 11px 13px; border: 1px solid var(--border);
+    border-radius: 10px; font-size: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    margin-bottom: 12px; outline: none;
+  }
+  .gate-input:focus { border-color: var(--accent); }
+  .gate-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-size: 13px; color: var(--muted); }
+  .btn-primary {
+    width: 100%; padding: 11px 16px; background: var(--accent); color: #fff;
+    border: none; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .btn-primary:hover { filter: brightness(0.95); }
+  .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+  .gate-err {
+    margin-top: 12px; padding: 10px 12px; border-radius: 8px;
+    background: var(--err-bg); color: var(--err); font-size: 13px;
+  }
+  .gate-foot { margin-top: 16px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+
+  /* Dashboard */
+  header {
+    max-width: 1280px; margin: 0 auto 22px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;
+  }
+  header h1 { font-size: 23px; margin: 0 0 4px; font-weight: 700; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); font-size: 13.5px; margin: 0; }
+  .btn-ghost {
+    border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    padding: 7px 14px; border-radius: 999px; font-size: 12.5px; cursor: pointer;
+  }
+  .btn-ghost:hover { color: var(--ink); border-color: var(--ink); }
+  .kpi-grid {
+    max-width: 1280px; margin: 0 auto 20px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px;
+  }
+  .kpi .label { font-size: 12px; color: var(--muted); }
+  .kpi .val { font-size: 24px; font-weight: 700; margin-top: 2px; color: var(--ink); }
+  .kpi .note { font-size: 12px; color: var(--accent); margin-top: 2px; }
+  .toolbar {
+    max-width: 1280px; margin: 0 auto 16px;
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  }
+  .pill {
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    padding: 6px 14px; border-radius: 999px; font-size: 13px; cursor: pointer;
+  }
+  .pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .main {
+    max-width: 1280px; margin: 0 auto;
+    display: grid; grid-template-columns: 360px 1fr; gap: 18px; align-items: start;
+  }
+  .task-list {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; max-height: 760px; overflow-y: auto;
+  }
+  .task-item {
+    padding: 11px 14px; border-bottom: 1px solid var(--border); cursor: pointer;
+    transition: background 0.12s;
+  }
+  .task-item:last-child { border-bottom: none; }
+  .task-item:hover { background: #F5F1EB; }
+  .task-item.selected { background: var(--accent-soft); border-left: 3px solid var(--accent); }
+  .task-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .task-name { font-weight: 600; font-size: 13px; word-break: break-all; }
+  .badge {
+    font-size: 11px; padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+    background: #EFECE6; color: var(--muted); font-weight: 600;
+  }
+  .badge.win { background: var(--win-bg); color: var(--win); }
+  .badge.lag { background: var(--lag-bg); color: var(--lag); }
+  .badge.tie { background: #E9EFF4; color: #34566B; }
+  .task-meta { font-size: 12px; color: var(--muted); margin-top: 4px; display: flex; justify-content: space-between; }
+  .detail { display: flex; flex-direction: column; gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 20px;
+  }
+  .card h2 { font-size: 16px; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .chart-wrap { height: 300px; position: relative; }
+  .arch-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; }
+  .mermaid-box {
+    background: #FCFBF9; border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px; overflow-x: auto; min-height: 200px;
+  }
+  pre {
+    margin: 0; background: #1E1D1B; color: #F4EFE6; padding: 14px;
+    border-radius: 8px; font-size: 12px; overflow: auto; max-height: 360px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .summary-table {
+    max-width: 1280px; margin: 22px auto 0;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    overflow-x: auto;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: #F5F1EB; font-weight: 600; color: var(--muted); font-size: 12px; }
+  tr:last-child td { border-bottom: none; }
+  @media (max-width: 960px) {
+    .main, .arch-grid, .kpi-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="gate" class="gate-wrap">
+  <h1>Meta-Model Bench v2 · 内部实验看板</h1>
+  <p>本页面为<strong>零数据公开壳</strong>，所有 30/30 实验曲线与最优架构数据存放在私有仓库 <code>MetaCircleAI/task-infra</code>（分支 <code>plan-b-registry-data</code>）。请输入具有该仓库只读权限的 GitHub Token 解锁加载。</p>
+  <input id="token-input" class="gate-input" type="password" placeholder="ghp_... 或 github_pat_..." autocomplete="off" />
+  <div class="gate-row">
+    <label><input id="remember-chk" type="checkbox" checked /> 仅保存在本机浏览器 localStorage</label>
+    <span>直连 GitHub API，不经过第三方</span>
+  </div>
+  <button id="unlock-btn" class="btn-primary" onclick="unlock()">验证 Token 并加载 30/30 结果</button>
+  <div id="gate-err" class="gate-err hidden"></div>
+  <div class="gate-foot">
+    权限要求：对 <code>MetaCircleAI/task-infra</code> 具备 <code>Contents: Read-only</code> 即可。Token 仅在浏览器内存中用于请求 GitHub API。
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <div>
+      <h1>Meta-Model Bench v2 · Plan B 4.0 全量 30 题优化曲线与最优架构</h1>
+      <p class="sub" id="hdr-sub">Plan B 4.0 短 CFG + Raw Matrix 1.1 + TabICL v2 (m=4) · 私有数据已通过 MetaCircle GitHub Token 授权加载</p>
+    </div>
+    <button class="btn-ghost" onclick="logout()">退出并清除 Token</button>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="label">Bench v2 完成度</div>
+      <div class="val" id="kpi-done">-</div>
+      <div class="note">Val 10 + Test 10 + Train 10</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Side-session 纯 CPU</div>
+      <div class="val" id="kpi-side">12 / 12</div>
+      <div class="note">PRO5K 自适应 CPU 队列</div>
+    </div>
+    <div class="kpi">
+      <div class="label">对比历史基线（有对照题）</div>
+      <div class="val" id="kpi-win">-</div>
+      <div class="note">Plan B 4.0 + TabICL v2</div>
+    </div>
+    <div class="kpi">
+      <div class="label">总有效评估</div>
+      <div class="val" id="kpi-evals">-</div>
+      <div class="note">点击左侧或表格切换任务</div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button class="pill active" onclick="setFilter('All', this)">全部</button>
+    <button class="pill" onclick="setFilter('Val', this)">Val (10)</button>
+    <button class="pill" onclick="setFilter('Test', this)">Test (10)</button>
+    <button class="pill" onclick="setFilter('Train', this)">Train (10)</button>
+  </div>
+
+  <div class="main">
+    <div class="task-list" id="task-list"></div>
+    <div class="detail">
+      <div class="card">
+        <h2>
+          <span id="d-title">请选择任务</span>
+          <span class="badge" id="d-badge"></span>
+        </h2>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:10px;" id="d-subtitle"></div>
+        <div class="chart-wrap"><canvas id="curve-chart"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>
+          <span>最优架构自动可视化（Mermaid 拓扑 + JSON）</span>
+          <span style="font-size:12px; color:var(--muted);" id="d-params"></span>
+        </h2>
+        <div class="arch-grid">
+          <div class="mermaid-box" id="mermaid-box"></div>
+          <pre id="json-box"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary-table">
+    <table>
+      <thead>
+        <tr>
+          <th>Split</th><th>任务</th><th>领域</th><th>有效 / 总数</th><th>起点</th><th>Plan B 4.0 最优</th><th>历史最优</th><th>对比</th>
+        </tr>
+      </thead>
+      <tbody id="summary-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const API_URL = "https://api.github.com/repos/MetaCircleAI/task-infra/contents/bench_v2_30_results.json?ref=plan-b-registry-data";
+const STORAGE_KEY = "metacircle_bench_v2_gh_token";
+mermaid.initialize({ startOnLoad: false, theme: 'neutral' });
+
+let DATA = [];
+let currentFilter = 'All';
+let selectedId = null;
+let chartInstance = null;
+
+function fmt(v) {
+  if (v === null || v === undefined) return '—';
+  const n = Number(v);
+  if (Math.abs(n) < 0.01) return n.toFixed(5);
+  return n.toFixed(4);
+}
+
+function showError(msg) {
+  const el = document.getElementById('gate-err');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+}
+
+async function fetchPayload(token) {
+  const resp = await fetch(API_URL, {
+    headers: {
+      "Authorization": "Bearer " + token.trim(),
+      "Accept": "application/vnd.github.raw",
+      "X-GitHub-Api-Version": "2022-11-28"
+    }
+  });
+  if (resp.status === 401) throw new Error("401 Unauthorized：Token 无效或已过期。");
+  if (resp.status === 403 || resp.status === 404) throw new Error(`${resp.status}：该 Token 无权访问私有仓库 MetaCircleAI/task-infra。`);
+  if (!resp.ok) throw new Error(`GitHub API 请求失败 (HTTP ${resp.status})。`);
+  const doc = await resp.json();
+  if (!doc || !Array.isArray(doc.tasks)) throw new Error("数据格式异常：缺少 tasks 字段。");
+  return doc;
+}
+
+async function unlock(savedToken) {
+  const btn = document.getElementById('unlock-btn');
+  const token = (savedToken || document.getElementById('token-input').value || "").trim();
+  if (!token) { showError("请先输入 GitHub Token。"); return; }
+  btn.disabled = true;
+  btn.textContent = "正在验证并拉取私有数据...";
+  document.getElementById('gate-err').classList.add('hidden');
+  try {
+    const doc = await fetchPayload(token);
+    if (!savedToken && document.getElementById('remember-chk').checked) {
+      localStorage.setItem(STORAGE_KEY, token);
+    }
+    DATA = doc.tasks;
+    selectedId = DATA[0]?.id;
+    document.getElementById('gate').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    if (doc.generated_at) {
+      document.getElementById('hdr-sub').textContent =
+        `Plan B 4.0 短 CFG + Raw Matrix 1.1 + TabICL v2 (m=4) · 快照时间 ${doc.generated_at} · MetaCircle 私有数据`;
+    }
+    initKPIs(doc.summary || {});
+    renderList();
+    if (selectedId) selectTask(selectedId);
+  } catch (e) {
+    if (savedToken) localStorage.removeItem(STORAGE_KEY);
+    showError(e.message || String(e));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "验证 Token 并加载 30/30 结果";
+  }
+}
+
+function logout() {
+  localStorage.removeItem(STORAGE_KEY);
+  DATA = [];
+  document.getElementById('token-input').value = "";
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('gate').classList.remove('hidden');
+}
+
+function initKPIs(summary) {
+  const cmp = DATA.filter(d => d.hist_best !== null);
+  const wins = cmp.filter(d => d.vs_cls === 'win' || d.vs_cls === 'tie').length;
+  const totalOk = DATA.reduce((s, d) => s + (d.ok || 0), 0);
+  document.getElementById('kpi-done').textContent = `${summary.bench_completed || 30} / ${summary.bench_total || 30}`;
+  document.getElementById('kpi-side').textContent = `${summary.side_cpu_completed || 12} / ${summary.side_cpu_total || 12}`;
+  document.getElementById('kpi-win').textContent = `${wins} / ${cmp.length} 胜/平`;
+  document.getElementById('kpi-evals').textContent = totalOk.toLocaleString();
+
+  const tbody = document.getElementById('summary-body');
+  tbody.innerHTML = DATA.map(d => `
+    <tr style="cursor:pointer" onclick="selectTask('${d.id}')">
+      <td><span class="badge">${d.split}</span></td>
+      <td><b>${d.id}</b></td>
+      <td>${d.domain}</td>
+      <td>${d.ok} / ${d.total}</td>
+      <td>${fmt(d.init_val)}</td>
+      <td style="color:var(--accent);font-weight:600">${fmt(d.best_val)}</td>
+      <td>${fmt(d.hist_best)}</td>
+      <td><span class="badge ${d.vs_cls}">${d.vs_hist}</span></td>
+    </tr>
+  `).join('');
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderList();
+}
+
+function renderList() {
+  const items = DATA.filter(d => currentFilter === 'All' || d.split === currentFilter);
+  const el = document.getElementById('task-list');
+  el.innerHTML = items.map(d => `
+    <div class="task-item ${d.id === selectedId ? 'selected' : ''}" onclick="selectTask('${d.id}')">
+      <div class="task-head">
+        <span class="task-name">${d.id}</span>
+        <span class="badge ${d.vs_cls}">${d.vs_hist !== '—' ? d.vs_hist : d.split}</span>
+      </div>
+      <div class="task-meta">
+        <span>${d.domain} · ${d.ok}/${d.total}</span>
+        <span>${fmt(d.init_val)} → <b>${fmt(d.best_val)}</b></span>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function selectTask(id) {
+  selectedId = id;
+  renderList();
+  const d = DATA.find(x => x.id === id);
+  if (!d) return;
+
+  document.getElementById('d-title').textContent = `${d.id} (${d.domain})`;
+  const b = document.getElementById('d-badge');
+  b.textContent = d.vs_hist !== '—' ? d.vs_hist : `${d.split} · ${d.ok}/${d.total}`;
+  b.className = `badge ${d.vs_cls}`;
+
+  const dirTxt = d.lower_is_better ? '越低越好 ↓' : '越高越好 ↑';
+  const histTxt = d.hist_best !== null ? ` ｜ ${d.hist_label}: ${fmt(d.hist_best)}` : '';
+  document.getElementById('d-subtitle').textContent =
+    `指标: ${d.metric_name} (${dirTxt}) ｜ 起点: ${fmt(d.init_val)} → 最优: ${fmt(d.best_val)}${histTxt}`;
+  document.getElementById('d-params').textContent =
+    d.best_params ? `参数量: ${Number(d.best_params).toLocaleString()}` : '';
+
+  const datasets = [
+    {
+      label: 'Plan B 4.0 + TabICL v2 (Best-so-far)',
+      data: d.curve.map(p => ({ x: p[0], y: p[2] })),
+      borderColor: '#C85A32',
+      backgroundColor: 'rgba(200, 90, 50, 0.08)',
+      borderWidth: 2.5,
+      pointRadius: 0,
+      tension: 0.12,
+      fill: false,
+    },
+    {
+      label: '单次评测点',
+      data: d.curve.map(p => ({ x: p[0], y: p[1] })),
+      borderColor: 'rgba(200, 90, 50, 0.25)',
+      backgroundColor: 'rgba(200, 90, 50, 0.28)',
+      pointRadius: 2.2,
+      showLine: false,
+    }
+  ];
+  if (d.hist_curve && d.hist_curve.length > 0) {
+    datasets.push({
+      label: d.hist_label || '历史基线 (Best-so-far)',
+      data: d.hist_curve.map(p => ({ x: p[0], y: p[2] })),
+      borderColor: '#4A6572',
+      borderDash: [6, 4],
+      borderWidth: 2,
+      pointRadius: 0,
+      tension: 0.12,
+      fill: false,
+    });
+  }
+
+  if (chartInstance) chartInstance.destroy();
+  chartInstance = new Chart(document.getElementById('curve-chart'), {
+    type: 'line',
+    data: { datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'nearest', intersect: false },
+      scales: {
+        x: { type: 'linear', title: { display: true, text: 'Evaluation Step' } },
+        y: { title: { display: true, text: d.metric_name } }
+      },
+      plugins: { legend: { position: 'top' } }
+    }
+  });
+
+  const mbox = document.getElementById('mermaid-box');
+  try {
+    const { svg } = await mermaid.render('m_' + Date.now(), d.mermaid);
+    mbox.innerHTML = svg;
+  } catch (e) {
+    mbox.innerHTML = `<pre>${d.mermaid}</pre>`;
+  }
+  document.getElementById('json-box').textContent = JSON.stringify(d.best_setting, null, 2);
+}
+
+// Auto-unlock if user previously saved token in localStorage
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) unlock(saved);
+});
+document.getElementById('token-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') unlock();
+});
+</script>
+</body>
+</html>
