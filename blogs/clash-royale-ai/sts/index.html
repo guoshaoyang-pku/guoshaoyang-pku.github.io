@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f7fa">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="same-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23245dba' rx='7' width='32' height='32'/%3E%3Cpath fill='none' stroke='white' stroke-width='3' d='M5 20L11 14L16 18L25 9M5 24H26'/%3E%3C/svg%3E">
+<title>Daybreak v575 · STS 搜索复盘 | CRAI</title>
+<style>:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 100%;
+  line-height: 1.55;
+  color: #182337;
+  background: #f6f7fa;
+  --ink:#182337; --text:#34465f; --muted:#54647d; --line:#dce3ed; --blue:#1e59b8;
+  --blue-ink:#1454ac; --red:#b33c42; --amber:#9b5b0f; --soft:#eef5ff;
+  font-variant-numeric:tabular-nums;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:1.25rem}
+body,h1,h2,h3,p,ol,ul,figure,dl,dd{margin:0}
+[hidden]{display:none!important}
+main{max-width:1180px;margin:auto;padding:0 28px 32px}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,video:focus-visible,input:focus-visible{outline:3px solid #488ade;outline-offset:3px}
+svg{display:block}
+button,select{font:inherit;font-size:.875rem;border:1px solid var(--line);background-color:white;color:var(--ink);border-radius:7px;cursor:pointer;font-weight:550;min-height:36px;padding:6px 10px;line-height:1.3;white-space:nowrap}
+select{appearance:none;min-width:0;padding-right:30px;text-overflow:ellipsis;overflow:hidden;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23425874' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:16px;background-repeat:no-repeat;background-position:right 8px center}
+button{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+button:hover:enabled,select:hover{border-color:#9eb7d7;background-color:#f2f7ff}
+button:disabled{opacity:.45;cursor:default}
+button.action{background:var(--blue);color:white;border-color:var(--blue)}
+button.action:hover:enabled{background:#164797;border-color:#164797}
+.sr,.skip:not(:focus){position:absolute;overflow:hidden;clip-path:inset(50%);height:1px;width:1px;white-space:nowrap}
+.skip:focus{display:block;padding:1rem}
+nav,.nav-links,.brand,.headline,.section-line,.chooser,#clip-nav,.transport,.chart-caption,.jump,footer{display:flex;align-items:center}
+nav,.headline,.section-line,.chart-caption,footer{justify-content:space-between}
+nav{min-height:60px;border-bottom:1px solid var(--line);gap:1rem}
+.brand{gap:9px;color:var(--ink)}
+.brand svg{width:26px;height:26px;color:var(--blue)}
+.brand strong{font-size:1.08rem;font-weight:790;letter-spacing:.01em}
+.brand span,.nav-links a{font-size:.875rem;color:var(--muted);font-weight:500}
+.brand span{border-left:1px solid #cbd4e2;padding-left:11px;line-height:1.1}
+.nav-links{gap:24px}
+.nav-links a:hover{color:var(--blue)}
+.headline{gap:1rem;margin:22px 0 5px}
+h1{font-size:clamp(1.5rem,3vw,2rem);line-height:1.3;letter-spacing:-.035em}
+h1 span{font-weight:650;letter-spacing:0}
+.stamp,.report-heading span{font-size:.8125rem;color:var(--muted)}
+.lead{color:var(--text);margin:6px 0 20px;font-size:1rem;line-height:1.65}
+.lead b{color:var(--ink);font-weight:680}
+.replay,.report-block{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 12px #192d4508;overflow:hidden}
+.replay{display:grid;grid-template-columns:clamp(292px,32%,360px) minmax(0,1fr);align-items:stretch}
+.film{display:grid;align-items:center;justify-items:center;background:#111a2a;min-width:0;contain:size;min-height:570px}
+.stage{position:relative;display:grid;place-items:center;max-width:100%;width:100%;min-height:0;height:100%;overflow:hidden}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;cursor:pointer;background:#0e1826}
+video:focus-visible{outline-offset:-4px}
+#media-error{position:relative;color:white;line-height:1.7;padding:20px;text-align:center;background:#192a42}
+.studio{min-width:0;display:flex;flex-direction:column;padding:19px 24px 18px}
+.chooser{gap:7px}
+.selector{min-width:0;flex:1}
+#dataset{width:100%;font-weight:650;font-size:1rem;min-height:40px;color:var(--ink);background-color:#f6f8fc}
+#clip-nav{gap:5px}
+#clip-nav button{padding:8px;width:36px}
+.description,.chart-caption,.caption,.hint,.payoff,.detail,.note{color:var(--muted);font-size:.8125rem;line-height:1.65}
+.description{padding:7px 0 13px;color:var(--text);font-size:.875rem}
+.transport{gap:6px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.transport button{min-width:36px;padding:7px}
+#play{min-width:81px}
+#speed{margin-left:2px;min-width:68px}
+#time{margin-left:auto;font-weight:600;line-height:1.35;font-size:.95rem;white-space:nowrap}
+#time small{font-size:.8125rem;color:var(--muted);margin-left:.65rem;font-weight:450}
+#expand{border-color:transparent;color:var(--muted)}
+.advantage{padding:13px 0}
+h3{font-size:1.0625rem;line-height:1.4;font-weight:665}
+h3 small{font-size:.8125rem;color:var(--muted);font-weight:450;margin-left:5px}
+#duo{display:flex;gap:14px;font-size:.875rem;font-weight:650}
+.blue{color:var(--blue-ink)}
+.red{color:var(--red)}
+#chart-frame{position:relative;margin-top:6px;touch-action:none}
+#chart{width:100%;height:clamp(140px,18.5vh,183px);overflow:visible}
+#timeline{position:absolute;left:34px;top:0;width:calc(100% - 56px);height:100%;opacity:0;margin:0;cursor:crosshair;appearance:none;background:transparent}
+#timeline::-webkit-slider-thumb{appearance:none;width:1px;height:100%}
+#timeline::-moz-range-thumb{width:1px;height:100%;border:0}
+#chart-frame:has(input:focus-visible){outline:3px solid #488ade;outline-offset:1px;border-radius:4px}
+.chart-caption{line-height:1.5;margin:3px 0 0}
+.chart-caption i{display:inline-block;vertical-align:middle;width:7px;height:7px;transform:rotate(45deg);background:#bc701e;margin:0 1px 3px 3px}
+.decision{border-top:1px solid var(--line);padding-top:12px;flex:1}
+.section-line{gap:10px}
+.jump{gap:6px;min-width:0;max-width:72%}
+.jump select,.jump button{font-size:.8125rem;min-height:32px;padding-top:5px;padding-bottom:5px}
+#change{color:var(--blue-ink);background:#f0f6ff;border-color:#cadcf3}
+#change:hover{background:#e4effe}
+#decision-body{margin-top:10px}
+.pick{font-size:.9375rem;font-weight:550;line-height:1.6;color:var(--text)}
+.pick strong{color:var(--ink);font-weight:670}
+.before{color:var(--muted)}
+.choice-grid{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:18px;margin-top:6px}
+.choice-grid.no-cell{grid-template-columns:minmax(0,1fr)}
+.map{margin:0;align-self:center;text-align:center}
+.map svg{width:58px;height:auto;margin:auto}
+.map figcaption{font-size:.75rem;white-space:nowrap;color:var(--muted);margin-top:3px}
+table{width:100%;border-collapse:collapse;font-size:.875rem;text-align:right}
+th,td{vertical-align:middle;border-bottom:1px solid #e6eaf2;padding:11px 12px;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600}
+thead th{color:var(--muted);font-size:.8125rem;font-weight:500;background:#f6f8fc}
+tbody tr:last-child>th,tbody tr:last-child>td{border-bottom:0}
+tfoot td{font-size:.8125rem;color:var(--muted);line-height:1.5;white-space:normal}
+.choices th,.choices td{padding:7px 9px}
+.choices th:first-child{white-space:normal}
+.choices thead th{background:white}
+.choices tbody th{font-weight:500}
+.choices tr.selected{background:#edf5ff;color:#114d9c}
+.choices tr.selected th,.choices tr.selected .q{font-weight:700}
+.choices .q{font-weight:600}
+.choices small{display:inline-block;margin-left:5px;color:#1759a8;font-size:.75rem;vertical-align:baseline}
+.payoff,.detail,.hint{margin-top:5px}
+.detail strong,.payoff strong{color:var(--ink);font-weight:650}
+.no-root{min-height:108px;padding:20px 15px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#f6f8fc;color:var(--text);font-size:.9375rem;border-radius:8px}
+.no-root button{color:var(--blue)}
+.caption{margin:10px 3px 0}
+.report{margin-top:44px}
+.report-heading{margin-bottom:12px}
+h2{font-size:1.5rem;line-height:1.35;letter-spacing:-.025em}
+.scope,.insights{line-height:1.75;color:var(--text);max-width:70em}
+.scope{margin:8px 0 18px;font-size:.9375rem;color:var(--muted)}
+.insights{padding-left:1.2em;margin-bottom:10px}
+.insights li{padding-left:2px}
+.insights li::marker{color:var(--blue)}
+.insights li+li{margin-top:5px}
+.report-block{margin-bottom:15px}
+.report-block h3{font-size:1.0625rem}
+.block-head{padding:18px 20px 14px}
+.block-head p{font-size:.875rem;line-height:1.65;color:var(--muted);margin:5px 0 0}
+.table-wrap{overflow-x:auto;overscroll-behavior-inline:contain;}
+.table-wrap :is(th,td):first-child{padding-left:20px}
+.table-wrap :is(th,td):last-child{padding-right:20px}
+.table-wrap .em{color:var(--blue-ink);font-weight:650}
+.table-wrap .ci{display:block;font-size:.8125rem;color:var(--muted);font-weight:400}
+.table-wrap .status{display:block;font-weight:400;font-size:.8125rem;color:var(--muted)}
+.table-wrap table:not(.hist-table) tbody th{color:var(--ink);font-weight:600}
+.report-block .note{padding:11px 20px;border-top:1px solid var(--line);font-size:.875rem}
+.note p{margin:.2em 0}
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;padding:12px 20px;color:var(--blue-ink);font-size:.875rem;font-weight:580}
+summary:focus-visible{outline-offset:-4px}
+summary:hover{background:#f9fbff}
+.stats-group{padding:3px 20px 18px}
+.stats-group+.stats-group{padding-top:14px;border-top:1px solid var(--line)}
+.stats-group h4{margin:0 0 8px;font-size:.9375rem}
+.histogram{display:flex;gap:3px;align-items:end;min-width:0;width:100%;height:125px;border-bottom:1px solid #90a1bb;margin:6px 0 31px;background:linear-gradient(to bottom,#e6ecf3 0, #e6ecf3 1px,transparent 1px) 0 0 / 100% 25%}
+.bin{background:#4577bd;min-width:0;flex:1;position:relative;min-height:2px;color:var(--muted);text-align:center}
+.bin:hover,.bin:focus-visible{background:#1e59b8;outline:1px solid #1e59b8;z-index:1}
+.bin span{position:absolute;display:block;top:100%;left:50%;transform:translateX(-50%);font-size:.75rem;padding-top:5px}
+.bin b{display:none;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 7px;background:#182337;color:white;font-size:.8125rem;font-weight:500;border-radius:5px}
+.bin:is(:hover,:focus-visible) b{display:block}
+.bin:nth-child(-n+4) b{left:0;transform:none}
+.bin:nth-last-child(-n+4) b{left:auto;right:0;transform:none}
+.hist-table th,.hist-table td{font-size:.8125rem;padding:6px 12px}
+.rules dl{display:grid;grid-template-columns:8em 1fr;border-top:1px solid var(--line);margin-top:16px}
+.rules dl>*{border-bottom:1px solid var(--line);padding:13px 0;font-size:.9375rem;line-height:1.7}
+.rules dt{font-weight:630}
+.rules dd{color:var(--text)}
+code{font-size:.9em}
+.rules .note{font-size:.875rem;margin:14px 0}
+footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-size:.875rem}
+@media(max-width:940px){
+ main{padding:0 18px 28px}
+ .studio{padding:15px 16px}
+ .replay{grid-template-columns:284px minmax(0,1fr)}
+ .choices th,.choices td{padding:7px 6px}
+ .choice-grid{gap:10px}
+ #time small{display:block;line-height:1.2;margin:1px 0 0;text-align:right}
+ #chart{height:144px}
+ .stamp{font-size:.75rem}
+ .pick{font-size:.875rem}
+ #duo{gap:8px}
+ h3 small{display:none}
+}
+@media(max-width:820px){
+ .replay{display:flex;flex-direction:column}
+ .studio{display:contents}
+ .chooser{order:-2;padding:13px 14px 0}
+ .description{order:-1;padding:5px 15px 11px}
+ .film{min-height:0;height:clamp(320px,54svh,580px);contain:unset}
+ .transport,.advantage,.decision{margin:0 14px}
+ .transport{padding:11px 0}
+ .decision{padding-bottom:14px}
+ .chart-caption{font-size:.8125rem}
+ .table-wrap :is(th,td):first-child{position:sticky;left:0;background:white;box-shadow:1px 0 0 #e5eaf2;padding-left:14px}
+ .table-wrap thead th:first-child{background:#f6f8fc}
+ .table-wrap tbody th:first-child{white-space:normal;min-width:7rem;max-width:9.75rem}
+ .table-wrap .hist-table td:first-child{min-width:5rem}
+ .nav-links{gap:14px}
+ .headline{margin-top:18px}
+ .report{margin-top:32px}
+}
+@media(max-width:610px){
+ main{padding:0 12px 24px}
+ nav{min-height:51px;gap:10px}
+ .brand{gap:6px}
+ .brand span,.older{display:none}
+ .nav-links{gap:13px}
+ .nav-links a{font-size:.8125rem}
+ .headline{display:block;margin-top:14px}
+ .stamp{display:block;margin-top:3px}
+ .lead{font-size:.875rem;line-height:1.55;margin:5px 0 12px}
+ .description{font-size:.8125rem}
+ .chooser{padding:10px 11px 0;gap:4px}
+ #clip-nav{gap:4px}
+ #clip-nav button{min-width:32px;width:32px}
+ #dataset{font-size:.875rem}
+ .transport,.advantage,.decision{margin:0 11px}
+ .transport{gap:4px}
+ #play{min-width:40px;padding:6px}
+ #play span{display:none}
+ #speed{min-width:62px;padding-left:6px;padding-right:23px;background-position:right 5px center;font-size:.8125rem}
+ #time{font-size:.8125rem}
+ #time small{font-size:.75rem}
+ #expand{min-width:31px;padding:5px 3px}
+ .advantage{padding:11px 0}
+ .chart-caption{font-size:.75rem;gap:5px}
+ #chart{height:130px}
+ h3,.report-block h3{font-size:1rem}
+ .choice-grid{grid-template-columns:minmax(0,1fr) 48px;gap:4px}
+ .map svg{width:44px}
+ .map figcaption{font-size:.75rem}
+ .choices th,.choices td{font-size:.8125rem;padding:7px 4px}
+ .choices thead th{font-size:.75rem}
+ .choices small{display:block;margin:0}
+ #duo{font-size:.8125rem}
+ .jump{max-width:calc(100% - 74px)}
+ .jump button,.jump select{font-size:.8125rem}
+ .block-head,.stats-group{padding:14px}
+ .report-block .note{padding:9px 14px}
+ summary{padding:11px 14px}
+ .scope,.insights{font-size:.9375rem}
+ .rules dl{display:block}
+ .rules dt{padding-bottom:0;border-bottom:0}
+ .rules dd{padding-top:4px}
+ h2{font-size:1.35rem}
+ .table-wrap td,.table-wrap th{padding:9px 11px}
+ .caption{font-size:.8125rem}
+}
+@media(max-width:370px){
+ #time small{display:none}
+ #time{font-size:.75rem}
+ .transport{gap:3px}
+ .transport button{min-width:32px}
+ .choices th,.choices td{padding:7px 3px}
+ .choice-grid{grid-template-columns:minmax(0,1fr)}
+ .map{display:flex;align-items:center;gap:10px}
+ .map svg{margin:0;width:32px}
+ .chart-caption{font-size:.75rem}
+}
+#sync-status{position:absolute;inset:0;display:grid;place-items:center;color:white;background:#111a2a;font-size:.875rem}
+#final{font-weight:550;color:var(--text)}
+#final:not([hidden])+.caption{margin-top:2px}
+.advantage+.decision{min-height:268px}
+@media(max-width:820px){.advantage+.decision{min-height:285px}}
+@media(max-width:610px){
+ .table-wrap:not(:has(.hist-table)){padding:0 14px}
+ .table-wrap table:not(.hist-table),.table-wrap table:not(.hist-table) tbody{display:block}
+ .table-wrap table:not(.hist-table) thead{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px}
+ .table-wrap table:not(.hist-table) tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 11px;padding:11px 0;border-top:1px solid var(--line)}
+ .table-wrap table:not(.hist-table) tbody tr>th:first-child{position:static;display:flex;align-items:baseline;gap:10px;grid-column:1/-1;min-width:0;max-width:none;padding:0;border:0;box-shadow:none}
+ .table-wrap table:not(.hist-table) tbody td{padding:0;border:0;white-space:normal;text-align:left;word-break:break-word;font-size:.875rem;font-variant-numeric:tabular-nums}
+ .table-wrap table:not(.hist-table) tbody td:before{content:attr(data-label);display:block;color:var(--muted);font-size:.75rem}
+ .table-wrap .ci{font-size:.75rem}
+ .table-wrap:has(.hist-table) :is(th,td):first-child{min-width:4.5rem;max-width:none}
+}
+@media(max-width:390px){
+ .table-wrap table:not(.hist-table) tbody tr{gap:8px 6px}
+ .table-wrap table:not(.hist-table) tbody td{font-size:.8125rem}
+ .table-wrap table:not(.hist-table) tbody td:before{font-size:.75rem}
+}
+.reject{font-size:.875rem;color:#9a311f;margin:6px 0;background:#fff2ea;padding:4px 7px;border-left:3px solid #b74732}
+.seek-land{background:none;color:var(--blue-ink);border:0;padding:2px 4px;font-size:.8125rem;min-height:23px;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.diagnosis{margin:24px 0 0;border-top:1px solid #bccde5;padding:22px 0 0}
+.diagnosis h3{font-size:1.22rem}
+.diagnosis p{color:var(--text);font-size:.9375rem;line-height:1.75;margin-top:.55rem}
+.diagnosis .hint{font-size:.875rem;color:var(--muted)}
+.diagnosis dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:15px 0;background:#eaf2ff;border-radius:10px;padding:15px 18px}
+.diagnosis dt{font-size:.8125rem;color:var(--muted)}
+.diagnosis dd{font-size:clamp(1rem,1.45vw,1.25rem);font-weight:700;color:#13499a}
+.compare-links{display:flex;gap:6px}
+.compare-links button{color:var(--blue-ink);border-color:#c9d8ee}
+#same-slot{font-size:.8125rem;border-color:#c9d8ee;color:var(--blue-ink);padding:5px 8px;margin:6px 0 0}
+@media(max-width:820px){.diagnosis .section-line{display:block}.compare-links{margin-top:12px}.diagnosis dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px}.diagnosis dd{font-size:1rem}.diagnosis h3{font-size:1.125rem}}
+@media(max-width:360px){.diagnosis dd{font-size:.875rem}.compare-links button{font-size:.8125rem}}
+#same-slot{align-self:start;margin:0 0 9px}
+@media(max-width:820px){#same-slot{order:-1;margin-left:14px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#results">跳到对局结果</a>
+<main>
+<header>
+<nav aria-label="页面导航">
+  <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><path fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7" d="M6 19.5L11 14L16 18L25 9M6 24H25"/></svg><strong>CRAI</strong><span>皇室战争 AI</span></a>
+  <div class="nav-links"><a href="#watch">看回放</a><a href="#results">换边结果</a><a href="#cost">算力核算</a><a class="older" href="../#results">历史对局</a></div>
+</nav>
+<div class="headline"><h1>Daybreak v575 <span>搜索复盘</span></h1><span class="stamp">更新于 2026-12-13 15:44 CST</span></div>
+<p class="lead">开局限额合计 · 64 对完整换边，搜索方 <b>65 胜 0 平 63 负</b>。 在 202 个有效根中，搜索提出 42 次改招。</p>
+</header>
+<section id="watch" aria-labelledby="replay-heading">
+  <h2 id="replay-heading" class="sr">原生对局录像</h2>
+  <div class="replay">
+   <div class="film">
+     <div id="stage" class="stage">
+       <video id="video" preload="auto" playsinline muted aria-label="原生对局画面，暂停后可逐帧查看" tabindex="0"></video>
+       <span id="sync-status" role="status">正在定位原局画面…</span>
+       <div id="media-error" role="alert" hidden></div>
+     </div>
+   </div>
+   <div class="studio">
+     <div class="chooser">
+       <div class="selector"><label for="dataset" class="sr">选择原生回放</label><select id="dataset"><option value="0">单根 · 波动头 · 雷电精灵</option><option value="1">离线单根 · 女巫婆婆</option><option value="2">离线单根 · 红方狂战士</option><option value="3">有限预算 · 开局限额 · 两次改招</option><option value="4">高密度 · 从开局开始</option><option value="5">高密度 · 先裸走 40 秒</option></select></div>
+       <div id="clip-nav" aria-label="切换片段"><button id="prev-clip" title="上一段" aria-label="上一段"><svg viewBox="0 0 20 20"><path d="M12 5L7 10L12 15"/></svg></button><button id="next-clip" title="下一段" aria-label="下一段"><svg viewBox="0 0 20 20"><path d="M8 5L13 10L8 15"/></svg></button></div>
+     </div>
+     <p id="description" class="description"></p>
+     <button id="same-slot" type="button" hidden></button>
+     <div class="transport">
+       <button id="play" class="action" aria-label="播放"><svg id="icon-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3L17 10L5 17Z" fill="currentColor" stroke="none"/></svg><svg id="icon-pause" hidden viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4V16M13 4V16" stroke-width="3"/></svg><span>播放</span></button>
+       <button id="prev" aria-label="上一帧" title="上一帧"><svg viewBox="0 0 20 20"><path d="M5 4V16M15 5L9 10L15 15Z"/></svg></button>
+       <button id="next" aria-label="下一帧" title="下一帧"><svg viewBox="0 0 20 20"><path d="M15 4V16M5 5L11 10L5 15Z"/></svg></button>
+       <label for="speed" class="sr">播放速度</label><select id="speed" aria-label="播放速度"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select>
+       <output id="time" aria-live="off"></output>
+       <button id="expand" aria-label="全屏播放" title="全屏播放"><svg viewBox="0 0 20 20"><path d="M4 8V4H8M12 4H16V8M4 12V16H8M12 16H16V12"/></svg></button>
+     </div>
+     <section class="advantage" aria-labelledby="adv-title">
+      <div class="section-line"><h3 id="adv-title">局面优势 <small>公共 Critic</small></h3><span id="duo" aria-live="off"></span></div>
+      <div id="chart-frame">
+        <svg id="chart" role="img" aria-label="按原局时间显示的蓝方优势，正值蓝方占优，负值红方占优，零线为均势"></svg>
+        <input type="range" min="0" step="1" value="0" id="timeline" aria-label="原局时间轴">
+      </div>
+      <div class="chart-caption"><span>原局时间 · <i></i> 搜索时点</span><span>蓝方视角，红方取反号</span></div>
+     </section>
+     <section class="decision" aria-labelledby="decision-heading">
+       <div class="section-line">
+        <h3 id="decision-heading">搜索决策</h3>
+        <div class="jump"><label for="root" class="sr">跳至搜索时点</label><select id="root" aria-label="跳至搜索时点"></select><button id="change" title="跳至下一个改招时点">定位改招</button></div>
+       </div>
+       <div id="decision-body"></div>
+     </section>
+   </div>
+  </div>
+  <p id="final" class="caption"></p>
+  <p class="caption">回放以每秒 20 帧播放。拖动曲线可逐帧定位，分数只读取当前或之前的采样。片段按对抗变化和改招选取，棋力比较见下方完整换边结果。</p>
+</section>
+<aside id="diagnosis" class="diagnosis" aria-labelledby="diag-title">
+      <div class="section-line"><h3 id="diag-title">同开局诊断 · 被拒绝后，为什么下一步不同？</h3><div class="compare-links"><button type="button" data-clip="instant">定位开局即搜</button><button type="button" data-clip="gate40v2">定位先等 40 秒</button></div></div>
+      <p>两段高密度样片各花了 81,920 行。开局立即搜索时，三次野蛮人滚桶都被引擎拒绝。到第 11.25 秒，双方盘面、当下输入相同，蓝方出牌概率却从 2.26% 升到 38.39%。</p>
+      <dl><div><dt>保留 0 次被拒提案</dt><dd>2.26%</dd></div><div><dt>保留 1 次被拒提案</dt><dd>11.29% – 16.72%</dd></div><div><dt>保留 2 次被拒提案</dt><dd>29.00% – 31.35%</dd></div><div><dt>保留 3 次被拒提案</dt><dd>38.39%</dd></div></dl>
+      <p class="hint">在同一开局穷举保留这三次提案的 8 种组合。区间是同次数不同组合的最小值和最大值。提案虽未消耗圣水或改变手牌，却改变了之前的在途记录。相同随机数下互换 LSTM 记忆，等待与皇家幽灵的选择随之对调。仅作机制诊断，不计入战绩。</p>
+    </aside>
+<section class="report" id="results" aria-labelledby="result-head">
+  <div class="section-line report-heading"><h2 id="result-head">换边结果</h2><span>原生引擎 · 16.635.8</span></div>
+  <ul class="insights"><li>开局限额搜了 64 对，65 胜 63 负。53 对各赢一局，STS 双胜 6 对、双负 5 对。</li><li>202 个完整根中有 200 个在前 6.25 秒，裸策略全部选等待。42 次改招全部从等待变为出牌，42 次均在引擎里落地。</li><li>把 32 个世界按固定顺序均分，42 次改招中有 11 次两半排序相反。</li><li>波动头改招 4 次，2 局从负变胜。只测了 8 对，实耗是随机组的 3 倍。</li></ul>
+  <p class="scope">同一开局换边打两局。胜、平、负只统计两局均已验收的开局，得分率按每胜 1 分、每平 0.5 分计。终局数包含等候另一席的单局。</p>
+  <p class="scope">搜满局数统计至少有一个完整搜索根的对局。改招提案统计搜索选择与裸策略不同的次数，可能被引擎拒绝。回退率按尝试搜索的根计。得分率区间按开局成对重采样，所有开局得分相同时省略区间。</p>
+  <article class="report-block" id="main"><div class="block-head"><h3>内战 · v575 D20 对 v575 D20</h3><p>搜索方和裸策略使用同一份权重。两席各有 20 tick 延迟。</p></div><div class="table-wrap" tabindex="0" role="region" aria-label="内战 · v575 D20 对 v575 D20"><table class=""><caption class="sr">内战 · v575 D20 对 v575 D20</caption><thead><tr><th scope="col">条件</th><th scope="col">终局 / 计划</th><th scope="col">完整对数</th><th scope="col">胜 / 平 / 负</th><th scope="col">得分率 · 95% 区间</th><th scope="col">搜满局数</th><th scope="col">有效根</th><th scope="col">改招提案</th><th scope="col">回退</th><th scope="col">实耗 / 有效行</th></tr></thead><tbody><tr><th scope="row">开局限额合计<span class="status">n = 64</span></th><td data-label="终局 / 计划">128 / 128</td><td data-label="完整对数">64</td><td data-label="胜 / 平 / 负">65 / 0 / 63</td><td data-label="得分率 · 95% 区间"><span class="em">50.78%</span><span class="ci">46.09% – 56.25%</span></td><td data-label="搜满局数">128</td><td data-label="有效根">202</td><td data-label="改招提案">42<span class="status">出牌 42</span></td><td data-label="回退">54<span class="status">21.1%</span></td><td data-label="实耗 / 有效行">2,611,360<span class="status">2,068,480</span></td></tr><tr><th scope="row">原面板补齐<span class="status">n = 64</span></th><td data-label="终局 / 计划">96 / 96</td><td data-label="完整对数">48</td><td data-label="胜 / 平 / 负">49 / 0 / 47</td><td data-label="得分率 · 95% 区间"><span class="em">51.04%</span><span class="ci">44.79% – 57.29%</span></td><td data-label="搜满局数">96</td><td data-label="有效根">144</td><td data-label="改招提案">34<span class="status">出牌 34</span></td><td data-label="回退">48<span class="status">25.0%</span></td><td data-label="实耗 / 有效行">1,956,000<span class="status">1,474,560</span></td></tr><tr><th scope="row">追加开局<span class="status">n = 64</span></th><td data-label="终局 / 计划">32 / 32</td><td data-label="完整对数">16</td><td data-label="胜 / 平 / 负">16 / 0 / 16</td><td data-label="得分率 · 95% 区间"><span class="em">50.00%</span></td><td data-label="搜满局数">32</td><td data-label="有效根">58</td><td data-label="改招提案">8<span class="status">出牌 8</span></td><td data-label="回退">6<span class="status">9.4%</span></td><td data-label="实耗 / 有效行">655,360<span class="status">593,920</span></td></tr></tbody></table></div><div class="note"><p><strong>开局限额合计</strong>　原面板与追加开局的合计，每局最多两根。 回退原因包括合法世界不足 1 次、硬上限 53 次。</p><p><strong>原面板补齐</strong>　回退原因包括合法世界不足 1 次、硬上限 47 次。</p><p><strong>追加开局</strong>　回退原因包括硬上限 6 次。</p></div></article><article class="report-block" id="triggers"><div class="block-head"><h3>四种触发方式</h3><p>随机时点可能落在终局后或没有合法候选的时刻。离线回放先看裸局再选点，只用作事后对照。</p></div><div class="table-wrap" tabindex="0" role="region" aria-label="四种触发方式"><table class=""><caption class="sr">四种触发方式</caption><thead><tr><th scope="col">条件</th><th scope="col">终局 / 计划</th><th scope="col">完整对数</th><th scope="col">胜 / 平 / 负</th><th scope="col">得分率 · 95% 区间</th><th scope="col">搜满局数</th><th scope="col">有效根</th><th scope="col">改招提案</th><th scope="col">回退</th><th scope="col">实耗 / 有效行</th></tr></thead><tbody><tr><th scope="row">裸策略</th><td data-label="终局 / 计划">16 / 16</td><td data-label="完整对数">8</td><td data-label="胜 / 平 / 负">8 / 0 / 8</td><td data-label="得分率 · 95% 区间"><span class="em">50.00%</span></td><td data-label="搜满局数">0</td><td data-label="有效根">0</td><td data-label="改招提案">0</td><td data-label="回退">0</td><td data-label="实耗 / 有效行">0<span class="status">0</span></td></tr><tr><th scope="row">随机时刻<span class="status">n = 64</span></th><td data-label="终局 / 计划">16 / 16</td><td data-label="完整对数">8</td><td data-label="胜 / 平 / 负">8 / 0 / 8</td><td data-label="得分率 · 95% 区间"><span class="em">50.00%</span></td><td data-label="搜满局数">3</td><td data-label="有效根">3</td><td data-label="改招提案">1<span class="status">出牌 1</span></td><td data-label="回退">4<span class="status">57.1%</span></td><td data-label="实耗 / 有效行">51,200<span class="status">30,720</span></td></tr><tr><th scope="row">冻结波动头<span class="status">n = 64</span></th><td data-label="终局 / 计划">16 / 16</td><td data-label="完整对数">8</td><td data-label="胜 / 平 / 负">10 / 0 / 6</td><td data-label="得分率 · 95% 区间"><span class="em">62.50%</span><span class="ci">50.00% – 81.25%</span></td><td data-label="搜满局数">10</td><td data-label="有效根">10</td><td data-label="改招提案">4<span class="status">出牌 3 · 等待 1</span></td><td data-label="回退">5<span class="status">33.3%</span></td><td data-label="实耗 / 有效行">153,600<span class="status">102,400</span></td></tr><tr><th scope="row">离线回放<span class="status">n = 64</span></th><td data-label="终局 / 计划">16 / 16</td><td data-label="完整对数">8</td><td data-label="胜 / 平 / 负">8 / 0 / 8</td><td data-label="得分率 · 95% 区间"><span class="em">50.00%</span></td><td data-label="搜满局数">6</td><td data-label="有效根">6</td><td data-label="改招提案">3<span class="status">出牌 2 · 等待 1</span></td><td data-label="回退">10<span class="status">62.5%</span></td><td data-label="实耗 / 有效行">128,000<span class="status">61,440</span></td></tr></tbody></table></div><div class="note"><p><strong>裸策略</strong>　单独核算离线选点的裸跑成本。</p><p><strong>随机时刻</strong>　预先抽一个时刻，9 局没有可搜的根。 回退原因包括合法世界不足 2 次、硬上限 2 次。</p><p><strong>冻结波动头</strong>　15 局进入搜索，4 局改变行动，其中 2 局由负转胜。 回退原因包括硬上限 5 次。</p><p><strong>离线回放</strong>　16 局均核对改招前双方动作和盘面。选点使用裸局未来信息。 回退原因包括合法世界不足 4 次、硬上限 6 次。</p></div></article><article class="report-block" id="external"><div class="block-head"><h3>外战 · v575 D20 对 v714 D0</h3><p>实际对手使用零延迟的 v714。该组单独计分。</p></div><div class="table-wrap" tabindex="0" role="region" aria-label="外战 · v575 D20 对 v714 D0"><table class=""><caption class="sr">外战 · v575 D20 对 v714 D0</caption><thead><tr><th scope="col">条件</th><th scope="col">终局 / 计划</th><th scope="col">完整对数</th><th scope="col">胜 / 平 / 负</th><th scope="col">得分率</th><th scope="col">搜满局数</th><th scope="col">有效根</th><th scope="col">改招提案</th><th scope="col">回退</th><th scope="col">实耗 / 有效行</th></tr></thead><tbody><tr><th scope="row">裸策略</th><td data-label="终局 / 计划">2 / 2</td><td data-label="完整对数">1</td><td data-label="胜 / 平 / 负">1 / 0 / 1</td><td data-label="得分率"><span class="em">50.00%</span></td><td data-label="搜满局数">0</td><td data-label="有效根">0</td><td data-label="改招提案">0</td><td data-label="回退">—</td><td data-label="实耗 / 有效行">—</td></tr><tr><th scope="row">早期单根接线<span class="status">n = 2</span></th><td data-label="终局 / 计划">2 / 2</td><td data-label="完整对数">1</td><td data-label="胜 / 平 / 负">1 / 0 / 1</td><td data-label="得分率"><span class="em">50.00%</span></td><td data-label="搜满局数">2</td><td data-label="有效根">2</td><td data-label="改招提案">1</td><td data-label="回退">—</td><td data-label="实耗 / 有效行">—</td></tr></tbody></table></div><div class="note"><p><strong>裸策略</strong>　同一开局换边。</p><p><strong>早期单根接线</strong>　每候选 1 条，旧工程验证。</p></div></article>
+</section>
+<section class="report" id="cost" aria-labelledby="cost-head">
+  <div class="section-line report-heading"><h2 id="cost-head">算力核算</h2><span>双席模拟决策行</span></div>
+  <p class="scope">每个搜索根比较等待和一个出牌位置。两个候选共享同一批假想世界。每条续演最多走 20 秒，含 80 个双方决策窗，最多用 160 行 Actor 推理。实耗行包括失败与重试。</p>
+  <article class="report-block"><div class="block-head"><h3>有效计算与终局</h3><p>每秒有效行按实际完成的闭环计算，显存占用不计作出行。</p></div><div class="table-wrap" tabindex="0" role="region" aria-label="闭环耗时和有效计算量"><table class=""><caption class="sr">闭环耗时和有效计算量</caption><thead><tr><th scope="col">批次</th><th scope="col">占用 / 出行卡</th><th scope="col">实耗行</th><th scope="col">有效行</th><th scope="col">有效行/秒/卡</th><th scope="col">GPU 小时</th><th scope="col">终局/GPU 小时</th></tr></thead><tbody><tr><th scope="row">W16 · 原超时处理</th><td data-label="占用 / 出行卡">13 / 13</td><td data-label="实耗行">266,240</td><td data-label="有效行">153,600</td><td data-label="有效行/秒/卡"><span class="em">46.0</span></td><td data-label="GPU 小时">0.927</td><td data-label="终局/GPU 小时">14.02</td></tr><tr><th scope="row">W16 · 单分支重试</th><td data-label="占用 / 出行卡">13 / 13</td><td data-label="实耗行">512,000</td><td data-label="有效行">512,000</td><td data-label="有效行/秒/卡"><span class="em">223.5</span></td><td data-label="GPU 小时">0.636</td><td data-label="终局/GPU 小时">39.29</td></tr></tbody></table></div><div class="block-head"><h3>搜索根耗时与模型批量</h3><p>p50、p95、p99 为每根端到端耗时的分位数，单位为秒。批量按模型实际执行一次前向的样本数统计。</p></div><div class="table-wrap" tabindex="0" role="region" aria-label="整根耗时分位数和模型批大小"><table class=""><caption class="sr">整根耗时分位数和模型批大小</caption><thead><tr><th scope="col">批次</th><th scope="col">均批 / 最大批</th><th scope="col">p50</th><th scope="col">p95</th><th scope="col">p99</th><th scope="col">重建</th><th scope="col">超时次数</th><th scope="col">回退次数</th></tr></thead><tbody><tr><th scope="row">W16 · 原超时处理</th><td data-label="均批 / 最大批">14.03 / 32</td><td data-label="p50">146.27</td><td data-label="p95">185.45</td><td data-label="p99">251.31</td><td data-label="重建">6.12</td><td data-label="超时次数">21</td><td data-label="回退次数">11</td></tr><tr><th scope="row">W16 · 单分支重试</th><td data-label="均批 / 最大批">15.48 / 32</td><td data-label="p50">29.10</td><td data-label="p95">32.09</td><td data-label="p99">34.74</td><td data-label="重建">6.02</td><td data-label="超时次数">0</td><td data-label="回退次数">0</td></tr></tbody></table></div><details><summary>查看 Actor 真实前向批大小分布</summary><div class="stats-group"><h4>W16 · 原超时处理 · 19,432 次前向</h4><div class="histogram"><div class="bin" role="img" tabindex="0" style="height:53.9287%" aria-label="批大小 1，1,105 次前向，占 5.69%"><span>1</span><b>批 1 · 1,105 次</b></div><div class="bin" role="img" tabindex="0" style="height:100.0000%" aria-label="批大小 2，2,049 次前向，占 10.54%"><span></span><b>批 2 · 2,049 次</b></div><div class="bin" role="img" tabindex="0" style="height:25.7687%" aria-label="批大小 3，528 次前向，占 2.72%"><span></span><b>批 3 · 528 次</b></div><div class="bin" role="img" tabindex="0" style="height:6.9302%" aria-label="批大小 4，142 次前向，占 0.73%"><span>4</span><b>批 4 · 142 次</b></div><div class="bin" role="img" tabindex="0" style="height:9.2728%" aria-label="批大小 5，190 次前向，占 0.98%"><span></span><b>批 5 · 190 次</b></div><div class="bin" role="img" tabindex="0" style="height:7.6623%" aria-label="批大小 6，157 次前向，占 0.81%"><span></span><b>批 6 · 157 次</b></div><div class="bin" role="img" tabindex="0" style="height:10.2489%" aria-label="批大小 7，210 次前向，占 1.08%"><span>7</span><b>批 7 · 210 次</b></div><div class="bin" role="img" tabindex="0" style="height:12.7379%" aria-label="批大小 8，261 次前向，占 1.34%"><span></span><b>批 8 · 261 次</b></div><div class="bin" role="img" tabindex="0" style="height:14.4949%" aria-label="批大小 9，297 次前向，占 1.53%"><span></span><b>批 9 · 297 次</b></div><div class="bin" role="img" tabindex="0" style="height:21.1811%" aria-label="批大小 10，434 次前向，占 2.23%"><span>10</span><b>批 10 · 434 次</b></div><div class="bin" role="img" tabindex="0" style="height:21.7667%" aria-label="批大小 11，446 次前向，占 2.30%"><span></span><b>批 11 · 446 次</b></div><div class="bin" role="img" tabindex="0" style="height:27.1840%" aria-label="批大小 12，557 次前向，占 2.87%"><span></span><b>批 12 · 557 次</b></div><div class="bin" role="img" tabindex="0" style="height:34.6999%" aria-label="批大小 13，711 次前向，占 3.66%"><span>13</span><b>批 13 · 711 次</b></div><div class="bin" role="img" tabindex="0" style="height:44.2167%" aria-label="批大小 14，906 次前向，占 4.66%"><span></span><b>批 14 · 906 次</b></div><div class="bin" role="img" tabindex="0" style="height:53.4407%" aria-label="批大小 15，1,095 次前向，占 5.64%"><span></span><b>批 15 · 1,095 次</b></div><div class="bin" role="img" tabindex="0" style="height:63.2504%" aria-label="批大小 16，1,296 次前向，占 6.67%"><span>16</span><b>批 16 · 1,296 次</b></div><div class="bin" role="img" tabindex="0" style="height:70.8150%" aria-label="批大小 17，1,451 次前向，占 7.47%"><span></span><b>批 17 · 1,451 次</b></div><div class="bin" role="img" tabindex="0" style="height:74.9146%" aria-label="批大小 18，1,535 次前向，占 7.90%"><span></span><b>批 18 · 1,535 次</b></div><div class="bin" role="img" tabindex="0" style="height:73.2064%" aria-label="批大小 19，1,500 次前向，占 7.72%"><span>19</span><b>批 19 · 1,500 次</b></div><div class="bin" role="img" tabindex="0" style="height:61.3958%" aria-label="批大小 20，1,258 次前向，占 6.47%"><span></span><b>批 20 · 1,258 次</b></div><div class="bin" role="img" tabindex="0" style="height:46.2665%" aria-label="批大小 21，948 次前向，占 4.88%"><span></span><b>批 21 · 948 次</b></div><div class="bin" role="img" tabindex="0" style="height:36.0664%" aria-label="批大小 22，739 次前向，占 3.80%"><span>22</span><b>批 22 · 739 次</b></div><div class="bin" role="img" tabindex="0" style="height:26.6471%" aria-label="批大小 23，546 次前向，占 2.81%"><span></span><b>批 23 · 546 次</b></div><div class="bin" role="img" tabindex="0" style="height:17.6184%" aria-label="批大小 24，361 次前向，占 1.86%"><span></span><b>批 24 · 361 次</b></div><div class="bin" role="img" tabindex="0" style="height:12.1523%" aria-label="批大小 25，249 次前向，占 1.28%"><span>25</span><b>批 25 · 249 次</b></div><div class="bin" role="img" tabindex="0" style="height:7.8087%" aria-label="批大小 26，160 次前向，占 0.82%"><span></span><b>批 26 · 160 次</b></div><div class="bin" role="img" tabindex="0" style="height:5.8077%" aria-label="批大小 27，119 次前向，占 0.61%"><span></span><b>批 27 · 119 次</b></div><div class="bin" role="img" tabindex="0" style="height:3.5627%" aria-label="批大小 28，73 次前向，占 0.38%"><span>28</span><b>批 28 · 73 次</b></div><div class="bin" role="img" tabindex="0" style="height:2.3914%" aria-label="批大小 29，49 次前向，占 0.25%"><span></span><b>批 29 · 49 次</b></div><div class="bin" role="img" tabindex="0" style="height:2.0498%" aria-label="批大小 30，42 次前向，占 0.22%"><span></span><b>批 30 · 42 次</b></div><div class="bin" role="img" tabindex="0" style="height:0.7321%" aria-label="批大小 31，15 次前向，占 0.08%"><span></span><b>批 31 · 15 次</b></div><div class="bin" role="img" tabindex="0" style="height:0.1464%" aria-label="批大小 32，3 次前向，占 0.02%"><span>32</span><b>批 32 · 3 次</b></div></div><div class="table-wrap" tabindex="0" role="region" aria-label="W16 · 原超时处理的真实前向批大小"><table class="hist-table"><caption class="sr">W16 · 原超时处理的真实前向批大小</caption><thead><tr><th scope="col">批大小</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th><th scope="col">9</th><th scope="col">10</th><th scope="col">11</th><th scope="col">12</th><th scope="col">13</th><th scope="col">14</th><th scope="col">15</th><th scope="col">16</th><th scope="col">17</th><th scope="col">18</th><th scope="col">19</th><th scope="col">20</th><th scope="col">21</th><th scope="col">22</th><th scope="col">23</th><th scope="col">24</th><th scope="col">25</th><th scope="col">26</th><th scope="col">27</th><th scope="col">28</th><th scope="col">29</th><th scope="col">30</th><th scope="col">31</th><th scope="col">32</th></tr></thead><tbody><tr><th scope="row">前向次数</th><td data-label="1">1,105</td><td data-label="2">2,049</td><td data-label="3">528</td><td data-label="4">142</td><td data-label="5">190</td><td data-label="6">157</td><td data-label="7">210</td><td data-label="8">261</td><td data-label="9">297</td><td data-label="10">434</td><td data-label="11">446</td><td data-label="12">557</td><td data-label="13">711</td><td data-label="14">906</td><td data-label="15">1,095</td><td data-label="16">1,296</td><td data-label="17">1,451</td><td data-label="18">1,535</td><td data-label="19">1,500</td><td data-label="20">1,258</td><td data-label="21">948</td><td data-label="22">739</td><td data-label="23">546</td><td data-label="24">361</td><td data-label="25">249</td><td data-label="26">160</td><td data-label="27">119</td><td data-label="28">73</td><td data-label="29">49</td><td data-label="30">42</td><td data-label="31">15</td><td data-label="32">3</td></tr><tr><th scope="row">占比</th><td data-label="1">5.69%</td><td data-label="2">10.54%</td><td data-label="3">2.72%</td><td data-label="4">0.73%</td><td data-label="5">0.98%</td><td data-label="6">0.81%</td><td data-label="7">1.08%</td><td data-label="8">1.34%</td><td data-label="9">1.53%</td><td data-label="10">2.23%</td><td data-label="11">2.30%</td><td data-label="12">2.87%</td><td data-label="13">3.66%</td><td data-label="14">4.66%</td><td data-label="15">5.64%</td><td data-label="16">6.67%</td><td data-label="17">7.47%</td><td data-label="18">7.90%</td><td data-label="19">7.72%</td><td data-label="20">6.47%</td><td data-label="21">4.88%</td><td data-label="22">3.80%</td><td data-label="23">2.81%</td><td data-label="24">1.86%</td><td data-label="25">1.28%</td><td data-label="26">0.82%</td><td data-label="27">0.61%</td><td data-label="28">0.38%</td><td data-label="29">0.25%</td><td data-label="30">0.22%</td><td data-label="31">0.08%</td><td data-label="32">0.02%</td></tr></tbody></table></div></div><div class="stats-group"><h4>W16 · 单分支重试 · 34,001 次前向</h4><div class="histogram"><div class="bin" role="img" tabindex="0" style="height:63.8917%" aria-label="批大小 1，1,888 次前向，占 5.55%"><span>1</span><b>批 1 · 1,888 次</b></div><div class="bin" role="img" tabindex="0" style="height:19.5939%" aria-label="批大小 2，579 次前向，占 1.70%"><span></span><b>批 2 · 579 次</b></div><div class="bin" role="img" tabindex="0" style="height:14.7547%" aria-label="批大小 3，436 次前向，占 1.28%"><span></span><b>批 3 · 436 次</b></div><div class="bin" role="img" tabindex="0" style="height:14.4501%" aria-label="批大小 4，427 次前向，占 1.26%"><span>4</span><b>批 4 · 427 次</b></div><div class="bin" role="img" tabindex="0" style="height:13.2318%" aria-label="批大小 5，391 次前向，占 1.15%"><span></span><b>批 5 · 391 次</b></div><div class="bin" role="img" tabindex="0" style="height:16.1760%" aria-label="批大小 6，478 次前向，占 1.41%"><span></span><b>批 6 · 478 次</b></div><div class="bin" role="img" tabindex="0" style="height:19.0186%" aria-label="批大小 7，562 次前向，占 1.65%"><span>7</span><b>批 7 · 562 次</b></div><div class="bin" role="img" tabindex="0" style="height:21.2183%" aria-label="批大小 8，627 次前向，占 1.84%"><span></span><b>批 8 · 627 次</b></div><div class="bin" role="img" tabindex="0" style="height:23.3164%" aria-label="批大小 9，689 次前向，占 2.03%"><span></span><b>批 9 · 689 次</b></div><div class="bin" role="img" tabindex="0" style="height:28.3249%" aria-label="批大小 10，837 次前向，占 2.46%"><span>10</span><b>批 10 · 837 次</b></div><div class="bin" role="img" tabindex="0" style="height:31.5398%" aria-label="批大小 11，932 次前向，占 2.74%"><span></span><b>批 11 · 932 次</b></div><div class="bin" role="img" tabindex="0" style="height:37.3604%" aria-label="批大小 12，1,104 次前向，占 3.25%"><span></span><b>批 12 · 1,104 次</b></div><div class="bin" role="img" tabindex="0" style="height:42.9780%" aria-label="批大小 13，1,270 次前向，占 3.74%"><span>13</span><b>批 13 · 1,270 次</b></div><div class="bin" role="img" tabindex="0" style="height:60.0000%" aria-label="批大小 14，1,773 次前向，占 5.21%"><span></span><b>批 14 · 1,773 次</b></div><div class="bin" role="img" tabindex="0" style="height:73.6041%" aria-label="批大小 15，2,175 次前向，占 6.40%"><span></span><b>批 15 · 2,175 次</b></div><div class="bin" role="img" tabindex="0" style="height:92.0474%" aria-label="批大小 16，2,720 次前向，占 8.00%"><span>16</span><b>批 16 · 2,720 次</b></div><div class="bin" role="img" tabindex="0" style="height:100.0000%" aria-label="批大小 17，2,955 次前向，占 8.69%"><span></span><b>批 17 · 2,955 次</b></div><div class="bin" role="img" tabindex="0" style="height:98.3418%" aria-label="批大小 18，2,906 次前向，占 8.55%"><span></span><b>批 18 · 2,906 次</b></div><div class="bin" role="img" tabindex="0" style="height:91.2352%" aria-label="批大小 19，2,696 次前向，占 7.93%"><span>19</span><b>批 19 · 2,696 次</b></div><div class="bin" role="img" tabindex="0" style="height:72.9611%" aria-label="批大小 20，2,156 次前向，占 6.34%"><span></span><b>批 20 · 2,156 次</b></div><div class="bin" role="img" tabindex="0" style="height:54.4501%" aria-label="批大小 21，1,609 次前向，占 4.73%"><span></span><b>批 21 · 1,609 次</b></div><div class="bin" role="img" tabindex="0" style="height:40.7107%" aria-label="批大小 22，1,203 次前向，占 3.54%"><span>22</span><b>批 22 · 1,203 次</b></div><div class="bin" role="img" tabindex="0" style="height:29.4755%" aria-label="批大小 23，871 次前向，占 2.56%"><span></span><b>批 23 · 871 次</b></div><div class="bin" role="img" tabindex="0" style="height:20.5753%" aria-label="批大小 24，608 次前向，占 1.79%"><span></span><b>批 24 · 608 次</b></div><div class="bin" role="img" tabindex="0" style="height:15.8376%" aria-label="批大小 25，468 次前向，占 1.38%"><span>25</span><b>批 25 · 468 次</b></div><div class="bin" role="img" tabindex="0" style="height:11.2690%" aria-label="批大小 26，333 次前向，占 0.98%"><span></span><b>批 26 · 333 次</b></div><div class="bin" role="img" tabindex="0" style="height:8.3926%" aria-label="批大小 27，248 次前向，占 0.73%"><span></span><b>批 27 · 248 次</b></div><div class="bin" role="img" tabindex="0" style="height:7.5127%" aria-label="批大小 28，222 次前向，占 0.65%"><span>28</span><b>批 28 · 222 次</b></div><div class="bin" role="img" tabindex="0" style="height:5.6176%" aria-label="批大小 29，166 次前向，占 0.49%"><span></span><b>批 29 · 166 次</b></div><div class="bin" role="img" tabindex="0" style="height:5.4146%" aria-label="批大小 30，160 次前向，占 0.47%"><span></span><b>批 30 · 160 次</b></div><div class="bin" role="img" tabindex="0" style="height:4.4670%" aria-label="批大小 31，132 次前向，占 0.39%"><span></span><b>批 31 · 132 次</b></div><div class="bin" role="img" tabindex="0" style="height:12.8596%" aria-label="批大小 32，380 次前向，占 1.12%"><span>32</span><b>批 32 · 380 次</b></div></div><div class="table-wrap" tabindex="0" role="region" aria-label="W16 · 单分支重试的真实前向批大小"><table class="hist-table"><caption class="sr">W16 · 单分支重试的真实前向批大小</caption><thead><tr><th scope="col">批大小</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th><th scope="col">9</th><th scope="col">10</th><th scope="col">11</th><th scope="col">12</th><th scope="col">13</th><th scope="col">14</th><th scope="col">15</th><th scope="col">16</th><th scope="col">17</th><th scope="col">18</th><th scope="col">19</th><th scope="col">20</th><th scope="col">21</th><th scope="col">22</th><th scope="col">23</th><th scope="col">24</th><th scope="col">25</th><th scope="col">26</th><th scope="col">27</th><th scope="col">28</th><th scope="col">29</th><th scope="col">30</th><th scope="col">31</th><th scope="col">32</th></tr></thead><tbody><tr><th scope="row">前向次数</th><td data-label="1">1,888</td><td data-label="2">579</td><td data-label="3">436</td><td data-label="4">427</td><td data-label="5">391</td><td data-label="6">478</td><td data-label="7">562</td><td data-label="8">627</td><td data-label="9">689</td><td data-label="10">837</td><td data-label="11">932</td><td data-label="12">1,104</td><td data-label="13">1,270</td><td data-label="14">1,773</td><td data-label="15">2,175</td><td data-label="16">2,720</td><td data-label="17">2,955</td><td data-label="18">2,906</td><td data-label="19">2,696</td><td data-label="20">2,156</td><td data-label="21">1,609</td><td data-label="22">1,203</td><td data-label="23">871</td><td data-label="24">608</td><td data-label="25">468</td><td data-label="26">333</td><td data-label="27">248</td><td data-label="28">222</td><td data-label="29">166</td><td data-label="30">160</td><td data-label="31">132</td><td data-label="32">380</td></tr><tr><th scope="row">占比</th><td data-label="1">5.55%</td><td data-label="2">1.70%</td><td data-label="3">1.28%</td><td data-label="4">1.26%</td><td data-label="5">1.15%</td><td data-label="6">1.41%</td><td data-label="7">1.65%</td><td data-label="8">1.84%</td><td data-label="9">2.03%</td><td data-label="10">2.46%</td><td data-label="11">2.74%</td><td data-label="12">3.25%</td><td data-label="13">3.74%</td><td data-label="14">5.21%</td><td data-label="15">6.40%</td><td data-label="16">8.00%</td><td data-label="17">8.69%</td><td data-label="18">8.55%</td><td data-label="19">7.93%</td><td data-label="20">6.34%</td><td data-label="21">4.73%</td><td data-label="22">3.54%</td><td data-label="23">2.56%</td><td data-label="24">1.79%</td><td data-label="25">1.38%</td><td data-label="26">0.98%</td><td data-label="27">0.73%</td><td data-label="28">0.65%</td><td data-label="29">0.49%</td><td data-label="30">0.47%</td><td data-label="31">0.39%</td><td data-label="32">1.12%</td></tr></tbody></table></div></div></details><div class="note"><p><strong>W16 · 原超时处理</strong>　13 局，15/26 根搜满。单分支卡住后就地重试 0 次。</p><p><strong>W16 · 单分支重试</strong>　25 局，50/50 根搜满。单分支卡住后就地重试 25 次。</p></div></article>
+</section>
+<section class="report rules" aria-labelledby="protocol-head">
+  <h2 id="protocol-head">评测口径</h2>
+  <dl>
+    <dt>模型与延迟</dt><dd>v575 Actor <code>9c3060d3</code>，同版公共 Critic <code>9dca7069</code>。D20 的指令延迟为 20 tick，D0 无延迟。外战中，树内用 v575 模拟双方并保留延迟差。</dd>
+    <dt>分数与先验</dt><dd>提前终局按胜、平、负记为 +1、0、−1。其余用第 20 秒末的同版公共 Critic，折现系数 γ = 1。Q 为搜索方的续演均分，按 2 × 原始得分 − 1 显示。先验是 Actor 选择该动作的概率。配对续演没有树访问概率。</dd>
+    <dt>局面曲线</dt><dd>蓝方优势为（蓝方公开估值 − 红方公开估值）÷ 2，红方取反号。0 表示均势。曲线与 Q 都在 −1 至 +1 之间，各自回答当前局面和候选动作的不同问题。</dd>
+    <dt>预算与回退</dt><dd>n 为整根要求的总续演数。未凑齐或预算中断的根不参与排名，沿用裸策略并继续到终局。未记录的量显示为 “—”。</dd>
+  </dl>
+  <div class="note"><p>每个根的 n 为合计续演条数。等待与一张牌使用同一组假想世界。最长 400 tick 即 20 秒，不折现。自然终局按胜、平、负给 +1、0、−1，其余用同版公共 Critic。</p><p>完整根必须两侧搜满。硬上限涵盖失败与重试，未搜满则沿用裸动作。有效行只含完整根的续演。表内实耗按终局所在尝试统计，历史整局失败和未终局样片另计。</p><p>开局限额为 20,480 行，四臂单根为 10,240 行。旧版预算用完后的重复查询不算新根。随机门抽中非法时机或在终局之后会跳过。</p><p>触发对照复用开发面板的 8 对。离线臂额外使用对应的 16 局裸跑，耗时合计 618.8 秒。片段、对照和不同尺度均不累加到主表。</p><p>性能按启动至终局退出的整卡时间计。批大小按包含续演的真实 Actor 前向统计，重建为每个已接纳世界的进程内中位耗时，含前缀状态预热。两批开局不同。</p></div>
+</section>
+<footer><a href="../">回到 24 局原速回放</a><a href="#watch">回看搜索决策</a></footer>
+</main>
+<script id="clips" type="application/json">[{"id":"volatile3","title":"波动头 · 雷电精灵","kind":"single","note":"02:38，蓝方把等待换成了雷电精灵。32 个共同世界里，19 个给了雷电精灵更高的分数。片内双方实际打出 25 张牌。","video":"sts-a8e2835db8e4734c.mp4","fps":20,"gameStartTick":3040,"endTick":1199,"critic":[{"tick":0,"v":0.111109532},{"tick":5,"v":0.107130335},{"tick":10,"v":0.114502793},{"tick":15,"v":0.127393925},{"tick":20,"v":0.124141429},{"tick":25,"v":0.112806448},{"tick":30,"v":0.128611247},{"tick":35,"v":0.124466121},{"tick":40,"v":0.211842004},{"tick":45,"v":0.209016651},{"tick":50,"v":0.239751402},{"tick":55,"v":0.278162062},{"tick":60,"v":0.289128296},{"tick":65,"v":0.275676679},{"tick":70,"v":0.275078438},{"tick":75,"v":0.30958911},{"tick":80,"v":0.33350797},{"tick":85,"v":0.34846285},{"tick":90,"v":0.428140163},{"tick":95,"v":0.435628176},{"tick":100,"v":0.460796639},{"tick":105,"v":0.482006803},{"tick":110,"v":0.468474507},{"tick":115,"v":0.431664646},{"tick":120,"v":0.226372592},{"tick":125,"v":0.179034546},{"tick":130,"v":0.175130002},{"tick":135,"v":0.154343821},{"tick":140,"v":0.174939193},{"tick":145,"v":0.208142467},{"tick":150,"v":0.142273933},{"tick":155,"v":0.112538762},{"tick":160,"v":0.111767139},{"tick":165,"v":0.148335161},{"tick":170,"v":0.180405635},{"tick":175,"v":0.30217205},{"tick":180,"v":0.292800434},{"tick":185,"v":0.298169918},{"tick":190,"v":0.294760481},{"tick":195,"v":0.32471437},{"tick":200,"v":0.351899177},{"tick":205,"v":0.287633047},{"tick":210,"v":0.228902772},{"tick":215,"v":0.207839645},{"tick":220,"v":0.201922074},{"tick":225,"v":0.19639422},{"tick":230,"v":0.188807927},{"tick":235,"v":0.191158548},{"tick":240,"v":0.204234645},{"tick":245,"v":0.206644852},{"tick":250,"v":0.225032412},{"tick":255,"v":0.224635094},{"tick":260,"v":0.219968237},{"tick":265,"v":0.204798631},{"tick":270,"v":0.248849742},{"tick":275,"v":0.252207443},{"tick":280,"v":0.252084628},{"tick":285,"v":0.24234622},{"tick":290,"v":0.230911814},{"tick":295,"v":0.220093653},{"tick":300,"v":0.221627317},{"tick":305,"v":0.21409791},{"tick":310,"v":0.219483428},{"tick":315,"v":0.20736327},{"tick":320,"v":0.202228438},{"tick":325,"v":0.191741005},{"tick":330,"v":0.179807093},{"tick":335,"v":0.170785651},{"tick":340,"v":0.166071925},{"tick":345,"v":0.180186737},{"tick":350,"v":0.181881245},{"tick":355,"v":0.163281117},{"tick":360,"v":0.16257276},{"tick":365,"v":0.172473274},{"tick":370,"v":0.166893877},{"tick":375,"v":0.175234172},{"tick":380,"v":0.192668572},{"tick":385,"v":0.179909714},{"tick":390,"v":0.185652535},{"tick":395,"v":0.186356589},{"tick":400,"v":0.186441071},{"tick":405,"v":0.187315065},{"tick":410,"v":0.182184819},{"tick":415,"v":0.181711312},{"tick":420,"v":0.180062458},{"tick":425,"v":0.179010794},{"tick":430,"v":0.222990714},{"tick":435,"v":0.232104778},{"tick":440,"v":0.23792538},{"tick":445,"v":0.242877305},{"tick":450,"v":0.247971185},{"tick":455,"v":0.183796097},{"tick":460,"v":0.177597076},{"tick":465,"v":0.171104033},{"tick":470,"v":0.168198295},{"tick":475,"v":0.1612739},{"tick":480,"v":0.157660142},{"tick":485,"v":0.157159485},{"tick":490,"v":0.155714635},{"tick":495,"v":0.152196772},{"tick":500,"v":0.141357232},{"tick":505,"v":0.121494703},{"tick":510,"v":0.118062582},{"tick":515,"v":0.121953145},{"tick":520,"v":0.147900306},{"tick":525,"v":0.146545999},{"tick":530,"v":0.135401823},{"tick":535,"v":0.145896811},{"tick":540,"v":0.160400536},{"tick":545,"v":0.163371075},{"tick":550,"v":0.155919999},{"tick":555,"v":0.141263664},{"tick":560,"v":0.108709171},{"tick":565,"v":0.115119293},{"tick":570,"v":0.127141435},{"tick":575,"v":0.130146742},{"tick":580,"v":0.109744871},{"tick":585,"v":0.110633371},{"tick":590,"v":0.093861691},{"tick":595,"v":0.086576696},{"tick":600,"v":0.066256593},{"tick":605,"v":0.042413312},{"tick":610,"v":0.039400225},{"tick":615,"v":0.04670021},{"tick":620,"v":0.038612203},{"tick":625,"v":0.041648036},{"tick":630,"v":0.04779667},{"tick":635,"v":0.052067057},{"tick":640,"v":-0.009901496},{"tick":645,"v":-0.007501991},{"tick":650,"v":0.04848423},{"tick":655,"v":0.063000178},{"tick":660,"v":0.13266097},{"tick":665,"v":0.140648488},{"tick":670,"v":0.089213466},{"tick":675,"v":0.070826191},{"tick":680,"v":0.053988919},{"tick":685,"v":0.049303528},{"tick":690,"v":0.043827293},{"tick":695,"v":0.032263139},{"tick":700,"v":0.019668818},{"tick":705,"v":-0.002455555},{"tick":710,"v":-0.009548377},{"tick":715,"v":-0.020789027},{"tick":720,"v":-0.031050164},{"tick":725,"v":-0.045189012},{"tick":730,"v":-0.062578168},{"tick":735,"v":-0.2955672},{"tick":740,"v":-0.293606475},{"tick":745,"v":-0.320419818},{"tick":750,"v":-0.34219338},{"tick":755,"v":-0.360565498},{"tick":760,"v":-0.335432589},{"tick":765,"v":-0.336787224},{"tick":770,"v":-0.353381947},{"tick":775,"v":-0.359857067},{"tick":780,"v":-0.318370998},{"tick":785,"v":-0.305975996},{"tick":790,"v":-0.295376576},{"tick":795,"v":-0.279448643},{"tick":800,"v":-0.267542601},{"tick":805,"v":-0.27448985},{"tick":810,"v":-0.283556633},{"tick":815,"v":-0.279262841},{"tick":820,"v":-0.284236632},{"tick":825,"v":-0.292497545},{"tick":830,"v":-0.303640552},{"tick":835,"v":-0.302610077},{"tick":840,"v":-0.310752034},{"tick":845,"v":-0.314985245},{"tick":850,"v":-0.318231679},{"tick":855,"v":-0.33824756},{"tick":860,"v":-0.368864544},{"tick":865,"v":-0.373814322},{"tick":870,"v":-0.435754761},{"tick":875,"v":-0.51999563},{"tick":880,"v":-0.537946254},{"tick":885,"v":-0.411434025},{"tick":890,"v":-0.447374016},{"tick":895,"v":-0.441426441},{"tick":900,"v":-0.460952416},{"tick":905,"v":-0.447732612},{"tick":910,"v":-0.414543584},{"tick":915,"v":-0.377344534},{"tick":920,"v":-0.415882319},{"tick":925,"v":-0.42649059},{"tick":930,"v":-0.436619595},{"tick":935,"v":-0.518032983},{"tick":940,"v":-0.531615734},{"tick":945,"v":-0.50342375},{"tick":950,"v":-0.529296935},{"tick":955,"v":-0.531966031},{"tick":960,"v":-0.526832804},{"tick":965,"v":-0.532165885},{"tick":970,"v":-0.544529736},{"tick":975,"v":-0.5141837},{"tick":980,"v":-0.501476824},{"tick":985,"v":-0.566025779},{"tick":990,"v":-0.477812797},{"tick":995,"v":-0.516287461},{"tick":1000,"v":-0.512568966},{"tick":1005,"v":-0.514050841},{"tick":1010,"v":-0.524833977},{"tick":1015,"v":-0.458042592},{"tick":1020,"v":-0.473399729},{"tick":1025,"v":-0.409850031},{"tick":1030,"v":-0.39520517},{"tick":1035,"v":-0.386404142},{"tick":1040,"v":-0.374999627},{"tick":1045,"v":-0.357509881},{"tick":1050,"v":-0.335007593},{"tick":1055,"v":-0.338483498},{"tick":1060,"v":-0.314957559},{"tick":1065,"v":-0.292283744},{"tick":1070,"v":-0.289150596},{"tick":1075,"v":-0.295403525},{"tick":1080,"v":-0.290898234},{"tick":1085,"v":-0.285303719},{"tick":1090,"v":-0.269099921},{"tick":1095,"v":-0.263862401},{"tick":1100,"v":-0.257724218},{"tick":1105,"v":-0.254507288},{"tick":1110,"v":-0.268581688},{"tick":1115,"v":-0.258083582},{"tick":1120,"v":-0.254748002},{"tick":1125,"v":-0.254473828},{"tick":1130,"v":-0.252083614},{"tick":1135,"v":-0.252829708},{"tick":1140,"v":-0.256933145},{"tick":1145,"v":-0.262389459},{"tick":1150,"v":-0.248149432},{"tick":1155,"v":-0.236388214},{"tick":1160,"v":-0.184937567},{"tick":1165,"v":-0.19623974},{"tick":1170,"v":-0.177286215},{"tick":1175,"v":-0.158571295},{"tick":1180,"v":-0.138640106},{"tick":1185,"v":-0.075287169},{"tick":1190,"v":-0.063348539},{"tick":1195,"v":-0.065623102}],"roots":[{"tick":120,"seat":0,"n":64,"simulations":64,"budget":10240,"elapsedMs":111122,"behaviorPrior":0.9999999986969238,"execution":"played","executionTick":142,"policy":"等待","sts":"雷电精灵","fallback":null,"candidates":[{"action":"等待","prior":0.9999999986969238,"samples":32,"cell":null,"priorSource":"无技能时由出牌率取补数","q":0.165692661},{"action":"雷电精灵","prior":8.283962269709061e-10,"samples":32,"cell":160,"priorSource":"实战动作记录","q":0.173023989}],"paired":{"n":32,"better":19,"equal":0,"se":0.026003386,"rows":10240,"unique":32}}],"gameRows":10240,"winner":0,"crowns":[1,0]},{"id":"offline5","title":"离线单根 · 女巫婆婆","kind":"single","note":"00:45，蓝方放弃了先验约 84% 的落点。0.25 秒后，它把同一张女巫婆婆放到右前方一格。裸局和改招局最终均为蓝胜。选点用到了完整裸局。","video":"sts-b95b2f1b8be9cd45.mp4","fps":20,"gameStartTick":340,"endTick":1199,"critic":[{"tick":0,"v":0.080146382},{"tick":5,"v":0.130455986},{"tick":10,"v":0.13426243},{"tick":15,"v":0.133942124},{"tick":20,"v":0.13204943},{"tick":25,"v":0.242697828},{"tick":30,"v":0.282475054},{"tick":35,"v":0.324670315},{"tick":40,"v":0.306122378},{"tick":45,"v":0.297913134},{"tick":50,"v":0.295596957},{"tick":55,"v":0.322665468},{"tick":60,"v":0.325778708},{"tick":65,"v":0.323912054},{"tick":70,"v":0.320621535},{"tick":75,"v":0.317298591},{"tick":80,"v":0.314544708},{"tick":85,"v":0.315649524},{"tick":90,"v":0.31660907},{"tick":95,"v":0.316998973},{"tick":100,"v":0.316203386},{"tick":105,"v":0.31483458},{"tick":110,"v":0.314658791},{"tick":115,"v":0.315127403},{"tick":120,"v":0.31448707},{"tick":125,"v":0.312806338},{"tick":130,"v":0.310978591},{"tick":135,"v":0.310758829},{"tick":140,"v":0.312469676},{"tick":145,"v":0.31384784},{"tick":150,"v":0.308621809},{"tick":155,"v":0.307167992},{"tick":160,"v":0.302212089},{"tick":165,"v":0.30099766},{"tick":170,"v":0.294546202},{"tick":175,"v":0.283230484},{"tick":180,"v":0.278215453},{"tick":185,"v":0.321771398},{"tick":190,"v":0.315633297},{"tick":195,"v":0.31065923},{"tick":200,"v":0.305922359},{"tick":205,"v":0.297966972},{"tick":210,"v":0.303122506},{"tick":215,"v":0.318802968},{"tick":220,"v":0.313417777},{"tick":225,"v":0.313255876},{"tick":230,"v":0.313526139},{"tick":235,"v":0.3665452},{"tick":240,"v":0.364820227},{"tick":245,"v":0.368759856},{"tick":250,"v":0.366965771},{"tick":255,"v":0.361335009},{"tick":260,"v":0.355819479},{"tick":265,"v":0.352414653},{"tick":270,"v":0.350200847},{"tick":275,"v":0.35092026},{"tick":280,"v":0.352838457},{"tick":285,"v":0.353542596},{"tick":290,"v":0.352724463},{"tick":295,"v":0.355122894},{"tick":300,"v":0.362185463},{"tick":305,"v":0.367454544},{"tick":310,"v":0.363648295},{"tick":315,"v":0.366074085},{"tick":320,"v":0.362080961},{"tick":325,"v":0.362180948},{"tick":330,"v":0.361818179},{"tick":335,"v":0.365197197},{"tick":340,"v":0.364688635},{"tick":345,"v":0.366515398},{"tick":350,"v":0.367955729},{"tick":355,"v":0.370557666},{"tick":360,"v":0.369171515},{"tick":365,"v":0.36516872},{"tick":370,"v":0.362926349},{"tick":375,"v":0.363790482},{"tick":380,"v":0.373271391},{"tick":385,"v":0.371025622},{"tick":390,"v":0.376008257},{"tick":395,"v":0.381196871},{"tick":400,"v":0.382989317},{"tick":405,"v":0.384772122},{"tick":410,"v":0.385666162},{"tick":415,"v":0.38766712},{"tick":420,"v":0.386589125},{"tick":425,"v":0.388338655},{"tick":430,"v":0.381426454},{"tick":435,"v":0.381796226},{"tick":440,"v":0.378931507},{"tick":445,"v":0.377102792},{"tick":450,"v":0.377337128},{"tick":455,"v":0.378643081},{"tick":460,"v":0.382011116},{"tick":465,"v":0.385590941},{"tick":470,"v":0.383694261},{"tick":475,"v":0.382266402},{"tick":480,"v":0.379795879},{"tick":485,"v":0.379117265},{"tick":490,"v":0.389012054},{"tick":495,"v":0.400041386},{"tick":500,"v":0.399119064},{"tick":505,"v":0.406673685},{"tick":510,"v":0.432163134},{"tick":515,"v":0.428126007},{"tick":520,"v":0.427599937},{"tick":525,"v":0.422972172},{"tick":530,"v":0.437049598},{"tick":535,"v":0.443290204},{"tick":540,"v":0.453417003},{"tick":545,"v":0.459060118},{"tick":550,"v":0.45452933},{"tick":555,"v":0.471924216},{"tick":560,"v":0.453801915},{"tick":565,"v":0.483246237},{"tick":570,"v":0.486428723},{"tick":575,"v":0.488234431},{"tick":580,"v":0.471604541},{"tick":585,"v":0.49210842},{"tick":590,"v":0.475596085},{"tick":595,"v":0.472784176},{"tick":600,"v":0.474196702},{"tick":605,"v":0.460704938},{"tick":610,"v":0.478819177},{"tick":615,"v":0.470898211},{"tick":620,"v":0.44357726},{"tick":625,"v":0.393230915},{"tick":630,"v":0.369522348},{"tick":635,"v":0.339991659},{"tick":640,"v":0.327656448},{"tick":645,"v":0.290743619},{"tick":650,"v":0.290309787},{"tick":655,"v":0.292380229},{"tick":660,"v":0.289396346},{"tick":665,"v":0.296256542},{"tick":670,"v":0.309360802},{"tick":675,"v":0.319103763},{"tick":680,"v":0.321173593},{"tick":685,"v":0.327253044},{"tick":690,"v":0.321016803},{"tick":695,"v":0.327597246},{"tick":700,"v":0.3404807},{"tick":705,"v":0.342640221},{"tick":710,"v":0.334797993},{"tick":715,"v":0.327025712},{"tick":720,"v":0.338906989},{"tick":725,"v":0.354247719},{"tick":730,"v":0.355151758},{"tick":735,"v":0.348118946},{"tick":740,"v":0.348691851},{"tick":745,"v":0.363029689},{"tick":750,"v":0.359617338},{"tick":755,"v":0.356731921},{"tick":760,"v":0.357085124},{"tick":765,"v":0.374781713},{"tick":770,"v":0.376286715},{"tick":775,"v":0.364798784},{"tick":780,"v":0.385263175},{"tick":785,"v":0.385133103},{"tick":790,"v":0.37454842},{"tick":795,"v":0.391998813},{"tick":800,"v":0.391186669},{"tick":805,"v":0.384530306},{"tick":810,"v":0.407740831},{"tick":815,"v":0.408040419},{"tick":820,"v":0.403521329},{"tick":825,"v":0.426606983},{"tick":830,"v":0.418759763},{"tick":835,"v":0.411026746},{"tick":840,"v":0.427994311},{"tick":845,"v":0.422700047},{"tick":850,"v":0.419970229},{"tick":855,"v":0.37762022},{"tick":860,"v":0.376699165},{"tick":865,"v":0.376293108},{"tick":870,"v":0.375555873},{"tick":875,"v":0.375965819},{"tick":880,"v":0.3745538},{"tick":885,"v":0.374389276},{"tick":890,"v":0.376151502},{"tick":895,"v":0.379157826},{"tick":900,"v":0.378120437},{"tick":905,"v":0.374658644},{"tick":910,"v":0.373766899},{"tick":915,"v":0.401773423},{"tick":920,"v":0.404875502},{"tick":925,"v":0.405276507},{"tick":930,"v":0.404515579},{"tick":935,"v":0.404360712},{"tick":940,"v":0.404306829},{"tick":945,"v":0.4040851},{"tick":950,"v":0.403565317},{"tick":955,"v":0.407470688},{"tick":960,"v":0.407855198},{"tick":965,"v":0.403159499},{"tick":970,"v":0.401223108},{"tick":975,"v":0.403168321},{"tick":980,"v":0.402868435},{"tick":985,"v":0.401717365},{"tick":990,"v":0.402785093},{"tick":995,"v":0.403049573},{"tick":1000,"v":0.404056877},{"tick":1005,"v":0.405269444},{"tick":1010,"v":0.408793211},{"tick":1015,"v":0.407524571},{"tick":1020,"v":0.409235686},{"tick":1025,"v":0.413243979},{"tick":1030,"v":0.415352717},{"tick":1035,"v":0.417288616},{"tick":1040,"v":0.418566138},{"tick":1045,"v":0.41977942},{"tick":1050,"v":0.420875877},{"tick":1055,"v":0.421534806},{"tick":1060,"v":0.421236634},{"tick":1065,"v":0.419488907},{"tick":1070,"v":0.416013688},{"tick":1075,"v":0.410171911},{"tick":1080,"v":0.404499844},{"tick":1085,"v":0.408624128},{"tick":1090,"v":0.406421006},{"tick":1095,"v":0.405150846},{"tick":1100,"v":0.402159378},{"tick":1105,"v":0.451988325},{"tick":1110,"v":0.477556139},{"tick":1115,"v":0.488025427},{"tick":1120,"v":0.520074695},{"tick":1125,"v":0.521190599},{"tick":1130,"v":0.522219673},{"tick":1135,"v":0.522665963},{"tick":1140,"v":0.518079296},{"tick":1145,"v":0.515617609},{"tick":1150,"v":0.510269001},{"tick":1155,"v":0.507649049},{"tick":1160,"v":0.507082045},{"tick":1165,"v":0.504416451},{"tick":1170,"v":0.500541925},{"tick":1175,"v":0.497989982},{"tick":1180,"v":0.495232299},{"tick":1185,"v":0.492214054},{"tick":1190,"v":0.489490017},{"tick":1195,"v":0.4876073}],"roots":[{"tick":560,"seat":0,"n":64,"simulations":64,"budget":10240,"elapsedMs":73716,"behaviorPrior":0.8405134247558507,"execution":"wait","executionTick":null,"policy":"女巫婆婆","sts":"等待","fallback":null,"candidates":[{"action":"等待","prior":0.0010982122426327872,"samples":32,"cell":null,"priorSource":"实战动作记录","q":0.37276572},{"action":"女巫婆婆","prior":0.8405134247558507,"samples":32,"cell":242,"priorSource":"同根裸局记录","q":0.32515211}],"paired":{"n":32,"better":26,"equal":0,"se":0.027713926,"rows":10240,"unique":32}}],"gameRows":10240,"winner":0,"crowns":[1,0]},{"id":"offline6","title":"离线单根 · 红方狂战士","kind":"single","note":"01:15，红方把等待换成了狂战士。候选 Q 从红方看，曲线从蓝方看。裸局和改招局最终均为红胜。选点用到了完整裸局。","video":"sts-de35f535f7316797.mp4","fps":20,"gameStartTick":1200,"endTick":1199,"critic":[{"tick":0,"v":-0.016739797},{"tick":5,"v":-0.016618082},{"tick":10,"v":-0.016495615},{"tick":15,"v":-0.016338903},{"tick":20,"v":-0.016180128},{"tick":25,"v":-0.016021179},{"tick":30,"v":-0.015864318},{"tick":35,"v":-0.015709884},{"tick":40,"v":-0.015555},{"tick":45,"v":-0.015406281},{"tick":50,"v":-0.015252039},{"tick":55,"v":-0.01509808},{"tick":60,"v":-0.014944443},{"tick":65,"v":-0.014783328},{"tick":70,"v":-0.01462559},{"tick":75,"v":-0.01447241},{"tick":80,"v":-0.014318291},{"tick":85,"v":-0.01416293},{"tick":90,"v":-0.014005037},{"tick":95,"v":-0.013859142},{"tick":100,"v":-0.01371753},{"tick":105,"v":-0.013578348},{"tick":110,"v":-0.013440799},{"tick":115,"v":-0.013303734},{"tick":120,"v":-0.013167899},{"tick":125,"v":-0.013033919},{"tick":130,"v":0.014335938},{"tick":135,"v":0.025613651},{"tick":140,"v":0.032086395},{"tick":145,"v":0.036139823},{"tick":150,"v":0.054024762},{"tick":155,"v":0.043310853},{"tick":160,"v":0.030525018},{"tick":165,"v":0.022757374},{"tick":170,"v":0.013916686},{"tick":175,"v":-0.059894091},{"tick":180,"v":-0.081319435},{"tick":185,"v":-0.101276052},{"tick":190,"v":-0.116560079},{"tick":195,"v":-0.128167205},{"tick":200,"v":-0.098069143},{"tick":205,"v":-0.093388248},{"tick":210,"v":-0.159432892},{"tick":215,"v":-0.181653734},{"tick":220,"v":-0.196388781},{"tick":225,"v":-0.206903741},{"tick":230,"v":-0.204508647},{"tick":235,"v":-0.136706993},{"tick":240,"v":-0.128055695},{"tick":245,"v":-0.132922314},{"tick":250,"v":-0.179490551},{"tick":255,"v":-0.20511476},{"tick":260,"v":-0.212127425},{"tick":265,"v":-0.226875171},{"tick":270,"v":-0.228824325},{"tick":275,"v":-0.222537048},{"tick":280,"v":-0.239536621},{"tick":285,"v":-0.237921044},{"tick":290,"v":-0.22085876},{"tick":295,"v":-0.219409846},{"tick":300,"v":-0.210260525},{"tick":305,"v":-0.205733597},{"tick":310,"v":-0.236895986},{"tick":315,"v":-0.253075488},{"tick":320,"v":-0.261151835},{"tick":325,"v":-0.26704976},{"tick":330,"v":-0.283026099},{"tick":335,"v":-0.287573464},{"tick":340,"v":-0.294843175},{"tick":345,"v":-0.294424899},{"tick":350,"v":-0.297512442},{"tick":355,"v":-0.301867709},{"tick":360,"v":-0.304050766},{"tick":365,"v":-0.302413918},{"tick":370,"v":-0.298980102},{"tick":375,"v":-0.297021821},{"tick":380,"v":-0.297665477},{"tick":385,"v":-0.300110139},{"tick":390,"v":-0.300292373},{"tick":395,"v":-0.296457447},{"tick":400,"v":-0.293782823},{"tick":405,"v":-0.298152529},{"tick":410,"v":-0.333036706},{"tick":415,"v":-0.354355186},{"tick":420,"v":-0.37034741},{"tick":425,"v":-0.368930519},{"tick":430,"v":-0.361880332},{"tick":435,"v":-0.35911265},{"tick":440,"v":-0.361043721},{"tick":445,"v":-0.369290397},{"tick":450,"v":-0.412081018},{"tick":455,"v":-0.41011624},{"tick":460,"v":-0.411442891},{"tick":465,"v":-0.417307585},{"tick":470,"v":-0.467981175},{"tick":475,"v":-0.486448035},{"tick":480,"v":-0.506524697},{"tick":485,"v":-0.533093512},{"tick":490,"v":-0.533397913},{"tick":495,"v":-0.526978314},{"tick":500,"v":-0.524939343},{"tick":505,"v":-0.539086044},{"tick":510,"v":-0.538675353},{"tick":515,"v":-0.563845217},{"tick":520,"v":-0.571350962},{"tick":525,"v":-0.57080926},{"tick":530,"v":-0.690207481},{"tick":535,"v":-0.730222821},{"tick":540,"v":-0.752338588},{"tick":545,"v":-0.739875555},{"tick":550,"v":-0.734452397},{"tick":555,"v":-0.778154612},{"tick":560,"v":-0.802863985},{"tick":565,"v":-0.803428859},{"tick":570,"v":-0.821916997},{"tick":575,"v":-0.829845428},{"tick":580,"v":-0.850150257},{"tick":585,"v":-0.860712975},{"tick":590,"v":-0.871907264},{"tick":595,"v":-0.865419716},{"tick":600,"v":-0.866128564},{"tick":605,"v":-0.877254575},{"tick":610,"v":-0.885357022},{"tick":615,"v":-0.890231848},{"tick":620,"v":-0.891854823},{"tick":625,"v":-0.892255276},{"tick":630,"v":-0.885818601},{"tick":635,"v":-0.814671159},{"tick":640,"v":-0.779755443},{"tick":645,"v":-0.765133917},{"tick":650,"v":-0.755292267},{"tick":655,"v":-0.735488772},{"tick":660,"v":-0.725174338},{"tick":665,"v":-0.718575329},{"tick":670,"v":-0.70121032},{"tick":675,"v":-0.689653993},{"tick":680,"v":-0.681474656},{"tick":685,"v":-0.675141007},{"tick":690,"v":-0.674920678},{"tick":695,"v":-0.674883664},{"tick":700,"v":-0.673944294},{"tick":705,"v":-0.675112307},{"tick":710,"v":-0.676485032},{"tick":715,"v":-0.678992867},{"tick":720,"v":-0.681030452},{"tick":725,"v":-0.680754095},{"tick":730,"v":-0.679263651},{"tick":735,"v":-0.665811509},{"tick":740,"v":-0.663699836},{"tick":745,"v":-0.662140012},{"tick":750,"v":-0.660711616},{"tick":755,"v":-0.659134597},{"tick":760,"v":-0.657415807},{"tick":765,"v":-0.6551916},{"tick":770,"v":-0.654785544},{"tick":775,"v":-0.654527366},{"tick":780,"v":-0.647130638},{"tick":785,"v":-0.646716207},{"tick":790,"v":-0.644739151},{"tick":795,"v":-0.645773679},{"tick":800,"v":-0.639932901},{"tick":805,"v":-0.639168143},{"tick":810,"v":-0.629719466},{"tick":815,"v":-0.629074812},{"tick":820,"v":-0.627870679},{"tick":825,"v":-0.627182156},{"tick":830,"v":-0.625800848},{"tick":835,"v":-0.624444187},{"tick":840,"v":-0.623193771},{"tick":845,"v":-0.622031897},{"tick":850,"v":-0.621008307},{"tick":855,"v":-0.620119214},{"tick":860,"v":-0.61937961},{"tick":865,"v":-0.618765533},{"tick":870,"v":-0.618244618},{"tick":875,"v":-0.617752075},{"tick":880,"v":-0.619343638},{"tick":885,"v":-0.619174808},{"tick":890,"v":-0.618746132},{"tick":895,"v":-0.618272632},{"tick":900,"v":-0.61771822},{"tick":905,"v":-0.617039263},{"tick":910,"v":-0.61627984},{"tick":915,"v":-0.615484804},{"tick":920,"v":-0.614655137},{"tick":925,"v":-0.613792181},{"tick":930,"v":-0.61286214},{"tick":935,"v":-0.611987233},{"tick":940,"v":-0.611234128},{"tick":945,"v":-0.610342592},{"tick":950,"v":-0.608735561},{"tick":955,"v":-0.606800914},{"tick":960,"v":-0.605188072},{"tick":965,"v":-0.603860438},{"tick":970,"v":-0.602651864},{"tick":975,"v":-0.601456076},{"tick":980,"v":-0.6002644},{"tick":985,"v":-0.599042952},{"tick":990,"v":-0.597759843},{"tick":995,"v":-0.596461922},{"tick":1000,"v":-0.595128775},{"tick":1005,"v":-0.593769312},{"tick":1010,"v":-0.592409968},{"tick":1015,"v":-0.591096938},{"tick":1020,"v":-0.589795053},{"tick":1025,"v":-0.588510931},{"tick":1030,"v":-0.587273747},{"tick":1035,"v":-0.586094916},{"tick":1040,"v":-0.585618705},{"tick":1045,"v":-0.58232215},{"tick":1050,"v":-0.580680907},{"tick":1055,"v":-0.58011356},{"tick":1060,"v":-0.57048285},{"tick":1065,"v":-0.576043636},{"tick":1070,"v":-0.579809457},{"tick":1075,"v":-0.584436119},{"tick":1080,"v":-0.583352},{"tick":1085,"v":-0.583572745},{"tick":1090,"v":-0.582841873},{"tick":1095,"v":-0.581689388},{"tick":1100,"v":-0.585705578},{"tick":1105,"v":-0.598220736},{"tick":1110,"v":-0.600478172},{"tick":1115,"v":-0.605296284},{"tick":1120,"v":-0.612748265},{"tick":1125,"v":-0.613259107},{"tick":1130,"v":-0.62389949},{"tick":1135,"v":-0.632982045},{"tick":1140,"v":-0.63673839},{"tick":1145,"v":-0.637724936},{"tick":1150,"v":-0.652929485},{"tick":1155,"v":-0.654750943},{"tick":1160,"v":-0.655913591},{"tick":1165,"v":-0.656268597},{"tick":1170,"v":-0.651583523},{"tick":1175,"v":-0.645230412},{"tick":1180,"v":-0.644477695},{"tick":1185,"v":-0.638770223},{"tick":1190,"v":-0.656176031},{"tick":1195,"v":-0.674394876}],"roots":[{"tick":300,"seat":1,"n":64,"simulations":64,"budget":10240,"elapsedMs":70114,"behaviorPrior":0.9999958276922101,"execution":"played","executionTick":322,"policy":"等待","sts":"狂战士","fallback":null,"candidates":[{"action":"等待","prior":0.9999958276922101,"samples":32,"cell":null,"priorSource":"同根裸局记录","q":0.417531149},{"action":"狂战士","prior":2.255348957389589e-06,"samples":32,"cell":467,"priorSource":"实战动作记录","q":0.42266744}],"paired":{"n":32,"better":19,"equal":0,"se":0.044360255,"rows":10240,"unique":32}}],"gameRows":10240,"winner":1,"crowns":[0,1]},{"id":"limited15","title":"开局限额 · 两次改招","kind":"limited","note":"第 5 秒和第 6.25 秒，蓝方两次把等待换成出牌。两根合计用完 20,480 行预算，余下时间交回裸策略。","video":"sts-eec48523457e1471.mp4","fps":20,"gameStartTick":0,"endTick":1199,"critic":[{"tick":0,"v":-0.070055993},{"tick":5,"v":-0.054176148},{"tick":10,"v":-0.055066954},{"tick":15,"v":-0.054621456},{"tick":20,"v":-0.053683383},{"tick":25,"v":-0.054037921},{"tick":30,"v":-0.054604903},{"tick":35,"v":-0.054858126},{"tick":40,"v":-0.054033326},{"tick":45,"v":-0.053218337},{"tick":50,"v":-0.053278241},{"tick":55,"v":-0.05402758},{"tick":60,"v":-0.054661181},{"tick":65,"v":-0.055010414},{"tick":70,"v":-0.055277744},{"tick":75,"v":-0.055510815},{"tick":80,"v":-0.055710679},{"tick":85,"v":-0.055853421},{"tick":90,"v":-0.055967601},{"tick":95,"v":-0.056223623},{"tick":100,"v":-0.056500023},{"tick":105,"v":-0.082204837},{"tick":110,"v":-0.084317479},{"tick":115,"v":-0.087642491},{"tick":120,"v":-0.090398621},{"tick":125,"v":-0.092906758},{"tick":130,"v":-0.097619042},{"tick":135,"v":-0.100231525},{"tick":140,"v":-0.102440301},{"tick":145,"v":-0.10610868},{"tick":150,"v":-0.110776577},{"tick":155,"v":-0.114898913},{"tick":160,"v":-0.119636241},{"tick":165,"v":-0.123612478},{"tick":170,"v":-0.128676575},{"tick":175,"v":-0.131976783},{"tick":180,"v":-0.133697882},{"tick":185,"v":-0.128804989},{"tick":190,"v":-0.120260216},{"tick":195,"v":-0.11752608},{"tick":200,"v":-0.117538383},{"tick":205,"v":-0.118505646},{"tick":210,"v":-0.129803305},{"tick":215,"v":-0.122315736},{"tick":220,"v":-0.119598303},{"tick":225,"v":-0.126777386},{"tick":230,"v":-0.134324025},{"tick":235,"v":-0.133972101},{"tick":240,"v":-0.129947383},{"tick":245,"v":-0.125289148},{"tick":250,"v":-0.122716675},{"tick":255,"v":-0.123035355},{"tick":260,"v":-0.11761822},{"tick":265,"v":-0.11583923},{"tick":270,"v":-0.119256156},{"tick":275,"v":-0.124365602},{"tick":280,"v":-0.116164865},{"tick":285,"v":-0.119385462},{"tick":290,"v":-0.114546206},{"tick":295,"v":-0.118387204},{"tick":300,"v":-0.136502761},{"tick":305,"v":-0.11987933},{"tick":310,"v":-0.107877851},{"tick":315,"v":-0.10376058},{"tick":320,"v":-0.109242704},{"tick":325,"v":-0.105796024},{"tick":330,"v":-0.10299648},{"tick":335,"v":-0.029521251},{"tick":340,"v":-0.006064401},{"tick":345,"v":0.022729468},{"tick":350,"v":0.040428764},{"tick":355,"v":0.011816127},{"tick":360,"v":0.021255762},{"tick":365,"v":0.024869414},{"tick":370,"v":0.028878957},{"tick":375,"v":0.051801161},{"tick":380,"v":0.068862459},{"tick":385,"v":0.080052106},{"tick":390,"v":0.091451701},{"tick":395,"v":0.098845076},{"tick":400,"v":0.103513882},{"tick":405,"v":0.119146775},{"tick":410,"v":0.122647688},{"tick":415,"v":0.126870628},{"tick":420,"v":0.130601432},{"tick":425,"v":0.135297596},{"tick":430,"v":0.148469076},{"tick":435,"v":0.156998836},{"tick":440,"v":0.180116929},{"tick":445,"v":0.186861508},{"tick":450,"v":0.195787437},{"tick":455,"v":0.179088451},{"tick":460,"v":0.182847776},{"tick":465,"v":0.187058769},{"tick":470,"v":0.190177858},{"tick":475,"v":0.098944359},{"tick":480,"v":0.094379732},{"tick":485,"v":0.088417936},{"tick":490,"v":0.081715206},{"tick":495,"v":0.091774009},{"tick":500,"v":0.086762769},{"tick":505,"v":0.092200613},{"tick":510,"v":0.086994302},{"tick":515,"v":0.088141493},{"tick":520,"v":0.097026758},{"tick":525,"v":0.099634133},{"tick":530,"v":0.101977795},{"tick":535,"v":0.111133236},{"tick":540,"v":0.097585328},{"tick":545,"v":0.093455201},{"tick":550,"v":0.095352339},{"tick":555,"v":0.0884999},{"tick":560,"v":0.081733826},{"tick":565,"v":0.076587851},{"tick":570,"v":0.082085512},{"tick":575,"v":0.081912172},{"tick":580,"v":0.080962616},{"tick":585,"v":0.087121834},{"tick":590,"v":0.086743241},{"tick":595,"v":0.088432352},{"tick":600,"v":0.093725418},{"tick":605,"v":0.08060109},{"tick":610,"v":0.083136683},{"tick":615,"v":0.107823817},{"tick":620,"v":0.102649501},{"tick":625,"v":0.107023558},{"tick":630,"v":0.10827677},{"tick":635,"v":0.103759017},{"tick":640,"v":0.094910527},{"tick":645,"v":0.095671803},{"tick":650,"v":0.087527505},{"tick":655,"v":0.040724828},{"tick":660,"v":0.031828687},{"tick":665,"v":0.031791828},{"tick":670,"v":0.021320452},{"tick":675,"v":0.031008181},{"tick":680,"v":0.022513574},{"tick":685,"v":0.024117207},{"tick":690,"v":0.022521298},{"tick":695,"v":0.036433145},{"tick":700,"v":0.038486538},{"tick":705,"v":0.03858972},{"tick":710,"v":0.045861188},{"tick":715,"v":0.044046758},{"tick":720,"v":0.041175203},{"tick":725,"v":0.05736646},{"tick":730,"v":0.057744867},{"tick":735,"v":0.060217693},{"tick":740,"v":0.060786444},{"tick":745,"v":0.06646958},{"tick":750,"v":0.054672865},{"tick":755,"v":0.046744705},{"tick":760,"v":0.053019664},{"tick":765,"v":0.04728988},{"tick":770,"v":0.048694233},{"tick":775,"v":0.055110663},{"tick":780,"v":0.052195691},{"tick":785,"v":0.064345215},{"tick":790,"v":0.064946566},{"tick":795,"v":0.043856338},{"tick":800,"v":0.065929778},{"tick":805,"v":0.06775051},{"tick":810,"v":0.081401624},{"tick":815,"v":0.066496523},{"tick":820,"v":0.077265341},{"tick":825,"v":0.06686176},{"tick":830,"v":0.015622977},{"tick":835,"v":0.009570833},{"tick":840,"v":0.005043069},{"tick":845,"v":-0.000230758},{"tick":850,"v":-0.004186401},{"tick":855,"v":0.003671405},{"tick":860,"v":0.001365103},{"tick":865,"v":0.003501853},{"tick":870,"v":0.006323106},{"tick":875,"v":0.007490192},{"tick":880,"v":0.005775442},{"tick":885,"v":0.001744319},{"tick":890,"v":-0.002863287},{"tick":895,"v":-0.005285732},{"tick":900,"v":-0.004334578},{"tick":905,"v":-0.001969648},{"tick":910,"v":-0.002068374},{"tick":915,"v":-0.004686912},{"tick":920,"v":-0.007018072},{"tick":925,"v":-0.006850308},{"tick":930,"v":-0.004108626},{"tick":935,"v":-0.000348087},{"tick":940,"v":0.00183114},{"tick":945,"v":0.000981},{"tick":950,"v":-0.001747959},{"tick":955,"v":-0.004257102},{"tick":960,"v":-0.004735699},{"tick":965,"v":-0.002196777},{"tick":970,"v":0.001257466},{"tick":975,"v":0.002044088},{"tick":980,"v":-0.001335802},{"tick":985,"v":0.01188529},{"tick":990,"v":0.006664264},{"tick":995,"v":0.002588907},{"tick":1000,"v":-0.001129407},{"tick":1005,"v":0.025570061},{"tick":1010,"v":0.031491852},{"tick":1015,"v":0.04904677},{"tick":1020,"v":0.071656412},{"tick":1025,"v":0.06599885},{"tick":1030,"v":0.065253019},{"tick":1035,"v":0.063072767},{"tick":1040,"v":0.054369526},{"tick":1045,"v":0.061866691},{"tick":1050,"v":0.037244836},{"tick":1055,"v":0.041701443},{"tick":1060,"v":0.056999722},{"tick":1065,"v":0.053602669},{"tick":1070,"v":0.057939958},{"tick":1075,"v":0.056838041},{"tick":1080,"v":0.057853207},{"tick":1085,"v":0.055127739},{"tick":1090,"v":0.056581249},{"tick":1095,"v":0.060884569},{"tick":1100,"v":0.059241818},{"tick":1105,"v":0.059751584},{"tick":1110,"v":0.056192357},{"tick":1115,"v":0.055490652},{"tick":1120,"v":0.054905831},{"tick":1125,"v":0.054332341},{"tick":1130,"v":0.053718933},{"tick":1135,"v":0.053029806},{"tick":1140,"v":0.052217582},{"tick":1145,"v":0.051211081},{"tick":1150,"v":0.049969624},{"tick":1155,"v":0.035500495},{"tick":1160,"v":0.036951085},{"tick":1165,"v":0.036843231},{"tick":1170,"v":0.036641398},{"tick":1175,"v":0.031635587},{"tick":1180,"v":0.026841751},{"tick":1185,"v":0.025775452},{"tick":1190,"v":0.024327356},{"tick":1195,"v":0.019301019}],"roots":[{"tick":100,"seat":0,"n":64,"simulations":64,"budget":20480,"elapsedMs":124910,"behaviorPrior":0.9999999999846815,"execution":"played","executionTick":122,"policy":"等待","sts":"雷电精灵","fallback":null,"candidates":[{"action":"等待","prior":0.9999999999846815,"samples":32,"cell":null,"priorSource":"无技能时由出牌率取补数","q":-0.125443757},{"action":"雷电精灵","prior":5.105767126907803e-12,"samples":32,"cell":9,"priorSource":"实战动作记录","q":-0.059216134}],"paired":{"n":32,"better":28,"equal":0,"se":0.020168992,"rows":10240,"unique":32}},{"tick":125,"seat":0,"n":64,"simulations":64,"budget":20480,"elapsedMs":132519,"behaviorPrior":0.9999999998193448,"execution":"played","executionTick":147,"policy":"等待","sts":"骷髅兵","fallback":null,"candidates":[{"action":"等待","prior":0.9999999998193448,"samples":32,"cell":null,"priorSource":"无技能时由出牌率取补数","q":-0.042252274},{"action":"骷髅兵","prior":1.4576339259563874e-10,"samples":32,"cell":9,"priorSource":"实战动作记录","q":0.010533413}],"paired":{"n":32,"better":18,"equal":0,"se":0.017313443,"rows":10240,"unique":32}}],"gameRows":20480,"winner":0,"crowns":[1,0]},{"id":"instant","title":"高密度 · 从开局开始","kind":"dense","note":"开局 8 根用完 81,920 行。搜索 3 次把等待改成野蛮人滚桶，原生引擎 3 次拒绝，手牌与圣水都未变化。","video":"sts-f031965e76e7e3ec.mp4","fps":20,"gameStartTick":0,"endTick":1199,"critic":[{"tick":0,"v":0.21330592},{"tick":5,"v":0.17604683},{"tick":10,"v":0.162971392},{"tick":15,"v":0.156677831},{"tick":20,"v":0.1559559},{"tick":25,"v":0.17521314},{"tick":30,"v":0.179421611},{"tick":35,"v":0.158898622},{"tick":40,"v":0.156859946},{"tick":45,"v":0.159009356},{"tick":50,"v":0.162774671},{"tick":55,"v":0.178026203},{"tick":60,"v":0.161607943},{"tick":65,"v":0.163613025},{"tick":70,"v":0.167339947},{"tick":75,"v":0.172045801},{"tick":80,"v":0.183484245},{"tick":85,"v":0.188454688},{"tick":90,"v":0.191952538},{"tick":95,"v":0.193412352},{"tick":100,"v":0.194152247},{"tick":105,"v":0.194828592},{"tick":110,"v":0.195356101},{"tick":115,"v":0.196183026},{"tick":120,"v":0.197122049},{"tick":125,"v":0.198098745},{"tick":130,"v":0.199186593},{"tick":135,"v":0.200328629},{"tick":140,"v":0.201495744},{"tick":145,"v":0.202712718},{"tick":150,"v":0.203883059},{"tick":155,"v":0.204877384},{"tick":160,"v":0.206009872},{"tick":165,"v":0.207200047},{"tick":170,"v":0.208441131},{"tick":175,"v":0.209848501},{"tick":180,"v":0.211173285},{"tick":185,"v":0.212298267},{"tick":190,"v":0.213131163},{"tick":195,"v":0.213138096},{"tick":200,"v":0.211976863},{"tick":205,"v":0.209044974},{"tick":210,"v":0.203586079},{"tick":215,"v":0.196747482},{"tick":220,"v":0.19110658},{"tick":225,"v":0.185012341},{"tick":230,"v":0.210595161},{"tick":235,"v":0.20938101},{"tick":240,"v":0.206273388},{"tick":245,"v":0.203950215},{"tick":250,"v":0.337420672},{"tick":255,"v":0.43224223},{"tick":260,"v":0.458061129},{"tick":265,"v":0.470675573},{"tick":270,"v":0.474836394},{"tick":275,"v":0.439563617},{"tick":280,"v":0.429195225},{"tick":285,"v":0.443581179},{"tick":290,"v":0.440638795},{"tick":295,"v":0.439137459},{"tick":300,"v":0.444742009},{"tick":305,"v":0.445933491},{"tick":310,"v":0.468638167},{"tick":315,"v":0.474347308},{"tick":320,"v":0.469661355},{"tick":325,"v":0.461071625},{"tick":330,"v":0.468079865},{"tick":335,"v":0.46532847},{"tick":340,"v":0.457363218},{"tick":345,"v":0.451508522},{"tick":350,"v":0.449939296},{"tick":355,"v":0.459907874},{"tick":360,"v":0.455336511},{"tick":365,"v":0.457217187},{"tick":370,"v":0.456544206},{"tick":375,"v":0.448839501},{"tick":380,"v":0.448616087},{"tick":385,"v":0.451825336},{"tick":390,"v":0.454262018},{"tick":395,"v":0.46071288},{"tick":400,"v":0.460761368},{"tick":405,"v":0.463383511},{"tick":410,"v":0.516493008},{"tick":415,"v":0.518541962},{"tick":420,"v":0.517266631},{"tick":425,"v":0.524538845},{"tick":430,"v":0.499787375},{"tick":435,"v":0.507151276},{"tick":440,"v":0.50707677},{"tick":445,"v":0.507486939},{"tick":450,"v":0.508262977},{"tick":455,"v":0.50870207},{"tick":460,"v":0.507800892},{"tick":465,"v":0.506578609},{"tick":470,"v":0.505933985},{"tick":475,"v":0.505751774},{"tick":480,"v":0.506151587},{"tick":485,"v":0.506144598},{"tick":490,"v":0.50872682},{"tick":495,"v":0.496927515},{"tick":500,"v":0.493909597},{"tick":505,"v":0.492228314},{"tick":510,"v":0.472746566},{"tick":515,"v":0.49527207},{"tick":520,"v":0.506879658},{"tick":525,"v":0.517809913},{"tick":530,"v":0.519034475},{"tick":535,"v":0.519927531},{"tick":540,"v":0.525129467},{"tick":545,"v":0.511738867},{"tick":550,"v":0.510912523},{"tick":555,"v":0.506911606},{"tick":560,"v":0.511417806},{"tick":565,"v":0.509048343},{"tick":570,"v":0.503324226},{"tick":575,"v":0.526976138},{"tick":580,"v":0.533037871},{"tick":585,"v":0.542481065},{"tick":590,"v":0.553994596},{"tick":595,"v":0.562716186},{"tick":600,"v":0.567174047},{"tick":605,"v":0.570013314},{"tick":610,"v":0.572857112},{"tick":615,"v":0.576330543},{"tick":620,"v":0.579173177},{"tick":625,"v":0.583926499},{"tick":630,"v":0.589581728},{"tick":635,"v":0.596814007},{"tick":640,"v":0.605829209},{"tick":645,"v":0.615319997},{"tick":650,"v":0.625844032},{"tick":655,"v":0.626288146},{"tick":660,"v":0.627132714},{"tick":665,"v":0.63323611},{"tick":670,"v":0.651244313},{"tick":675,"v":0.663631469},{"tick":680,"v":0.666578114},{"tick":685,"v":0.669023633},{"tick":690,"v":0.666195214},{"tick":695,"v":0.660873264},{"tick":700,"v":0.655528098},{"tick":705,"v":0.653066456},{"tick":710,"v":0.65362671},{"tick":715,"v":0.651497811},{"tick":720,"v":0.651171803},{"tick":725,"v":0.649380267},{"tick":730,"v":0.618641675},{"tick":735,"v":0.610816151},{"tick":740,"v":0.609312087},{"tick":745,"v":0.609402746},{"tick":750,"v":0.590996504},{"tick":755,"v":0.601033956},{"tick":760,"v":0.596255302},{"tick":765,"v":0.592612058},{"tick":770,"v":0.579312354},{"tick":775,"v":0.602594554},{"tick":780,"v":0.595208764},{"tick":785,"v":0.585066438},{"tick":790,"v":0.579672635},{"tick":795,"v":0.603434205},{"tick":800,"v":0.584415346},{"tick":805,"v":0.563584417},{"tick":810,"v":0.535483658},{"tick":815,"v":0.56628114},{"tick":820,"v":0.572469324},{"tick":825,"v":0.579382271},{"tick":830,"v":0.57547614},{"tick":835,"v":0.56349799},{"tick":840,"v":0.562124044},{"tick":845,"v":0.564883769},{"tick":850,"v":0.55960381},{"tick":855,"v":0.559158027},{"tick":860,"v":0.610230535},{"tick":865,"v":0.635432601},{"tick":870,"v":0.619549632},{"tick":875,"v":0.609029412},{"tick":880,"v":0.596018851},{"tick":885,"v":0.631084353},{"tick":890,"v":0.654523283},{"tick":895,"v":0.649137467},{"tick":900,"v":0.641811311},{"tick":905,"v":0.633606821},{"tick":910,"v":0.665498644},{"tick":915,"v":0.657645464},{"tick":920,"v":0.68187052},{"tick":925,"v":0.673737347},{"tick":930,"v":0.663336307},{"tick":935,"v":0.669155359},{"tick":940,"v":0.673619211},{"tick":945,"v":0.671297282},{"tick":950,"v":0.683560103},{"tick":955,"v":0.68221125},{"tick":960,"v":0.690111816},{"tick":965,"v":0.707854718},{"tick":970,"v":0.712293208},{"tick":975,"v":0.712607026},{"tick":980,"v":0.704765409},{"tick":985,"v":0.712949991},{"tick":990,"v":0.713930815},{"tick":995,"v":0.713763565},{"tick":1000,"v":0.707968712},{"tick":1005,"v":0.710630924},{"tick":1010,"v":0.722770423},{"tick":1015,"v":0.720097005},{"tick":1020,"v":0.72070244},{"tick":1025,"v":0.713642627},{"tick":1030,"v":0.715215445},{"tick":1035,"v":0.720294774},{"tick":1040,"v":0.717090875},{"tick":1045,"v":0.70890671},{"tick":1050,"v":0.713145554},{"tick":1055,"v":0.708517522},{"tick":1060,"v":0.709410429},{"tick":1065,"v":0.71249789},{"tick":1070,"v":0.70441106},{"tick":1075,"v":0.701688409},{"tick":1080,"v":0.706062317},{"tick":1085,"v":0.702900708},{"tick":1090,"v":0.698033839},{"tick":1095,"v":0.703189641},{"tick":1100,"v":0.709319323},{"tick":1105,"v":0.709197968},{"tick":1110,"v":0.708275199},{"tick":1115,"v":0.707282513},{"tick":1120,"v":0.707276493},{"tick":1125,"v":0.697571158},{"tick":1130,"v":0.70937714},{"tick":1135,"v":0.707613468},{"tick":1140,"v":0.70679161},{"tick":1145,"v":0.70502317},{"tick":1150,"v":0.724241316},{"tick":1155,"v":0.733412921},{"tick":1160,"v":0.735852242},{"tick":1165,"v":0.73251158},{"tick":1170,"v":0.730039567},{"tick":1175,"v":0.731244177},{"tick":1180,"v":0.727208525},{"tick":1185,"v":0.724684507},{"tick":1190,"v":0.725696951},{"tick":1195,"v":0.733067036}],"roots":[{"tick":0,"seat":0,"n":64,"simulations":64,"budget":81920,"elapsedMs":23659,"behaviorPrior":1.0,"execution":"refused","executionTick":22,"policy":"等待","sts":"野蛮人滚桶","fallback":null,"candidates":[{"action":"等待","prior":1.0,"samples":32,"cell":null,"priorSource":"菜单先验","q":0.34472329},{"action":"野蛮人滚桶","prior":1.3936549781879085e-12,"samples":32,"cell":302,"priorSource":"菜单先验","q":0.359278001}],"paired":{"n":32,"better":21,"equal":0,"se":0.019214204,"rows":10240,"unique":32}},{"tick":25,"seat":0,"n":64,"simulations":64,"budget":81920,"elapsedMs":17382,"behaviorPrior":1.0,"execution":"wait","executionTick":null,"policy":"等待","sts":"等待","fallback":null,"candidates":[{"action":"等待","prior":1.0,"samples":32,"cell":null,"priorSource":"菜单先验","q":0.35416271},{"action":"野蛮人滚桶","prior":2.6193121128226004e-11,"samples":32,"cell":266,"priorSource":"菜单先验","q":0.350667756}],"paired":{"n":32,"better":18,"equal":0,"se":0.01062717,"rows":10240,"unique":32}},{"tick":30,"seat":0,"n":64,"simulations":64,"budget":81920,"elapsedMs":14932,"behaviorPrior":1.0,"execution":"refused","executionTick":52,"policy":"等待","sts":"野蛮人滚桶","fallback":null,"candidates":[{"action":"等待","prior":1.0,"samples":32,"cell":null,"priorSource":"菜单先验","q":0.346409544},{"action":"野蛮人滚桶","prior":4.19214445194249e-11,"samples":32,"cell":266,"priorSource":"菜单先验","q":0.355026893}],"paired":{"n":32,"better":12,"equal":0,"se":0.007207009,"rows":10240,"unique":32}},{"tick":55,"seat":0,"n":64,"simulations":64,"budget":81920,"elapsedMs":15722,"behaviorPrior":1.0,"execution":"refused","executionTick":77,"policy":"等待","sts":"野蛮人滚桶","fallback":null,"candidates":[{"action":"等待","prior":1.0,"samples":32,"cell":null,"priorSource":"菜单先验","q":0.334640067},{"action":"野蛮人滚桶","prior":3.1703610182690456e-10,"samples":32,"cell":266,"priorSource":"菜单先验","q":0.339880059}],"paired":{"n":32,"better":19,"equal":0,"se":0.00544028,"rows":10240,"unique":32}},{"tick":80,"seat":0,"n":64,"simulations":64,"budget":81920,"elapsedMs":14869,"behaviorPrior":1.0,"execution":"wait","executionTick":null,"policy":"等待","sts":"等待","fallback":null,"candidates":[{"action":"等待","prior":1.0,"samples":32,"cell":null,"priorSource":"菜单先验","q":0.356136099},{"action":"野蛮人滚桶","prior":1.851288917977483e-09,"samples":32,"cell":266,"priorSource":"菜单先验","q":0.307659492}],"paired":{"n":32,"better":22,"equal":0,"se":0.027206786,"rows":10240,"unique":32}},{"tick":85,"seat":0,"n":64,"simulations":64,"budget":81920,"elapsedMs":15017,"behaviorPrior":1.0,"execution":"wait","executionTick":null,"policy":"等待","sts":"等待","fallback":null,"candidates":[{"action":"等待","prior":1.0,"samples":32,"cell":null,"priorSource":"菜单先验","q":0.353513049},{"action":"野蛮人滚桶","prior":2.52029200407048e-09,"samples":32,"cell":260,"priorSource":"菜单先验","q":0.260104055}],"paired":{"n":32,"better":25,"equal":0,"se":0.019322366,"rows":10240,"unique":32}},{"tick":90,"seat":0,"n":64,"simulations":64,"budget":81920,"elapsedMs":19191,"behaviorPrior":1.0,"execution":"wait","executionTick":null,"policy":"等待","sts":"等待","fallback":null,"candidates":[{"action":"等待","prior":1.0,"samples":32,"cell":null,"priorSource":"菜单先验","q":0.358739495},{"action":"野蛮人滚桶","prior":2.660811652184873e-09,"samples":32,"cell":260,"priorSource":"菜单先验","q":0.263105908}],"paired":{"n":32,"better":26,"equal":0,"se":0.026003545,"rows":10240,"unique":32}},{"tick":95,"seat":0,"n":64,"simulations":64,"budget":81920,"elapsedMs":16618,"behaviorPrior":1.0,"execution":"wait","executionTick":null,"policy":"等待","sts":"等待","fallback":null,"candidates":[{"action":"等待","prior":1.0,"samples":32,"cell":null,"priorSource":"菜单先验","q":0.36081272},{"action":"野蛮人滚桶","prior":2.504139336358591e-09,"samples":32,"cell":260,"priorSource":"菜单先验","q":0.225165632}],"paired":{"n":32,"better":22,"equal":0,"se":0.045277254,"rows":10240,"unique":32}}],"gameRows":81920,"winner":0,"crowns":[1,0]},{"id":"gate40v2","title":"高密度 · 先裸走 40 秒","kind":"dense","note":"同开局、同席、同样 81,920 行。第 41 秒开始搜索，8 根中改招 1 次，皇家幽灵在第 42.1 秒落地。这两片都只展示实战首分钟。","video":"sts-aefd436dc51a0297.mp4","fps":20,"gameStartTick":0,"endTick":1199,"critic":[{"tick":0,"v":0.21330592},{"tick":5,"v":0.209534984},{"tick":10,"v":0.216691926},{"tick":15,"v":0.219029997},{"tick":20,"v":0.218570415},{"tick":25,"v":0.21697725},{"tick":30,"v":0.214989968},{"tick":35,"v":0.213434547},{"tick":40,"v":0.212052677},{"tick":45,"v":0.211362708},{"tick":50,"v":0.210938867},{"tick":55,"v":0.210588936},{"tick":60,"v":0.210144654},{"tick":65,"v":0.209657211},{"tick":70,"v":0.209112402},{"tick":75,"v":0.208513502},{"tick":80,"v":0.207933683},{"tick":85,"v":0.207184047},{"tick":90,"v":0.206449088},{"tick":95,"v":0.205932606},{"tick":100,"v":0.205467265},{"tick":105,"v":0.205047347},{"tick":110,"v":0.204770908},{"tick":115,"v":0.2047216},{"tick":120,"v":0.204784017},{"tick":125,"v":0.204891261},{"tick":130,"v":0.205124483},{"tick":135,"v":0.205539446},{"tick":140,"v":0.206091233},{"tick":145,"v":0.206579823},{"tick":150,"v":0.207064502},{"tick":155,"v":0.207407363},{"tick":160,"v":0.207919233},{"tick":165,"v":0.208563548},{"tick":170,"v":0.209260486},{"tick":175,"v":0.210060023},{"tick":180,"v":0.210655708},{"tick":185,"v":0.211007528},{"tick":190,"v":0.210837547},{"tick":195,"v":0.210378282},{"tick":200,"v":0.208595537},{"tick":205,"v":0.204403784},{"tick":210,"v":0.198772244},{"tick":215,"v":0.190322518},{"tick":220,"v":0.184423335},{"tick":225,"v":0.179103181},{"tick":230,"v":0.176102072},{"tick":235,"v":0.17391127},{"tick":240,"v":0.171737853},{"tick":245,"v":0.169475179},{"tick":250,"v":0.167337909},{"tick":255,"v":0.165178064},{"tick":260,"v":0.16314657},{"tick":265,"v":0.161685679},{"tick":270,"v":0.160594393},{"tick":275,"v":0.159776516},{"tick":280,"v":0.159212232},{"tick":285,"v":0.158786349},{"tick":290,"v":0.158580482},{"tick":295,"v":0.158395201},{"tick":300,"v":0.158137161},{"tick":305,"v":0.157828562},{"tick":310,"v":0.157527961},{"tick":315,"v":0.186652053},{"tick":320,"v":0.186100334},{"tick":325,"v":0.18430176},{"tick":330,"v":0.18235293},{"tick":335,"v":0.286320895},{"tick":340,"v":0.388016105},{"tick":345,"v":0.421930432},{"tick":350,"v":0.438975945},{"tick":355,"v":0.446727797},{"tick":360,"v":0.455199093},{"tick":365,"v":0.455898315},{"tick":370,"v":0.450663507},{"tick":375,"v":0.446522236},{"tick":380,"v":0.444674864},{"tick":385,"v":0.450631693},{"tick":390,"v":0.448334962},{"tick":395,"v":0.455807447},{"tick":400,"v":0.455759436},{"tick":405,"v":0.457850069},{"tick":410,"v":0.444861144},{"tick":415,"v":0.451585278},{"tick":420,"v":0.451681301},{"tick":425,"v":0.447534412},{"tick":430,"v":0.446893871},{"tick":435,"v":0.440121189},{"tick":440,"v":0.43339467},{"tick":445,"v":0.437492818},{"tick":450,"v":0.487838462},{"tick":455,"v":0.488080829},{"tick":460,"v":0.499440089},{"tick":465,"v":0.506069139},{"tick":470,"v":0.486372933},{"tick":475,"v":0.485900775},{"tick":480,"v":0.478917167},{"tick":485,"v":0.476828992},{"tick":490,"v":0.473226652},{"tick":495,"v":0.472227693},{"tick":500,"v":0.468625188},{"tick":505,"v":0.464453414},{"tick":510,"v":0.462887421},{"tick":515,"v":0.528948084},{"tick":520,"v":0.530401587},{"tick":525,"v":0.53025645},{"tick":530,"v":0.533435643},{"tick":535,"v":0.495883286},{"tick":540,"v":0.534927338},{"tick":545,"v":0.538335621},{"tick":550,"v":0.546824038},{"tick":555,"v":0.55519703},{"tick":560,"v":0.596022397},{"tick":565,"v":0.622571528},{"tick":570,"v":0.636929631},{"tick":575,"v":0.64348647},{"tick":580,"v":0.651443005},{"tick":585,"v":0.656538218},{"tick":590,"v":0.662254512},{"tick":595,"v":0.675704718},{"tick":600,"v":0.684533477},{"tick":605,"v":0.692212611},{"tick":610,"v":0.697331667},{"tick":615,"v":0.700742602},{"tick":620,"v":0.701358259},{"tick":625,"v":0.700616807},{"tick":630,"v":0.703709632},{"tick":635,"v":0.702575147},{"tick":640,"v":0.701945692},{"tick":645,"v":0.704558909},{"tick":650,"v":0.737334043},{"tick":655,"v":0.731240034},{"tick":660,"v":0.738143772},{"tick":665,"v":0.736424237},{"tick":670,"v":0.736394018},{"tick":675,"v":0.732714415},{"tick":680,"v":0.736004949},{"tick":685,"v":0.749912828},{"tick":690,"v":0.74912554},{"tick":695,"v":0.74525708},{"tick":700,"v":0.745669246},{"tick":705,"v":0.747631103},{"tick":710,"v":0.747069627},{"tick":715,"v":0.745531082},{"tick":720,"v":0.75527063},{"tick":725,"v":0.757211328},{"tick":730,"v":0.76140362},{"tick":735,"v":0.73859024},{"tick":740,"v":0.740152955},{"tick":745,"v":0.708807409},{"tick":750,"v":0.70131588},{"tick":755,"v":0.682281941},{"tick":760,"v":0.680545628},{"tick":765,"v":0.685691416},{"tick":770,"v":0.721166283},{"tick":775,"v":0.726797909},{"tick":780,"v":0.726671547},{"tick":785,"v":0.729113549},{"tick":790,"v":0.736058235},{"tick":795,"v":0.739399254},{"tick":800,"v":0.753685117},{"tick":805,"v":0.759812266},{"tick":810,"v":0.777900428},{"tick":815,"v":0.780557215},{"tick":820,"v":0.765022486},{"tick":825,"v":0.757320195},{"tick":830,"v":0.758972287},{"tick":835,"v":0.721679598},{"tick":840,"v":0.758687168},{"tick":845,"v":0.745118707},{"tick":850,"v":0.72116214},{"tick":855,"v":0.725576669},{"tick":860,"v":0.740895599},{"tick":865,"v":0.739291489},{"tick":870,"v":0.735846817},{"tick":875,"v":0.734710366},{"tick":880,"v":0.735912114},{"tick":885,"v":0.736797273},{"tick":890,"v":0.751757205},{"tick":895,"v":0.732079983},{"tick":900,"v":0.734057188},{"tick":905,"v":0.740656585},{"tick":910,"v":0.739054501},{"tick":915,"v":0.725576937},{"tick":920,"v":0.730903685},{"tick":925,"v":0.741884261},{"tick":930,"v":0.738428682},{"tick":935,"v":0.726638436},{"tick":940,"v":0.748440623},{"tick":945,"v":0.747226298},{"tick":950,"v":0.760790914},{"tick":955,"v":0.759754539},{"tick":960,"v":0.752731323},{"tick":965,"v":0.763395458},{"tick":970,"v":0.803762704},{"tick":975,"v":0.811398298},{"tick":980,"v":0.812194318},{"tick":985,"v":0.824707061},{"tick":990,"v":0.81170541},{"tick":995,"v":0.804012656},{"tick":1000,"v":0.792432338},{"tick":1005,"v":0.800299346},{"tick":1010,"v":0.783453345},{"tick":1015,"v":0.748359889},{"tick":1020,"v":0.759414941},{"tick":1025,"v":0.755239099},{"tick":1030,"v":0.765643865},{"tick":1035,"v":0.795200557},{"tick":1040,"v":0.800175995},{"tick":1045,"v":0.803426802},{"tick":1050,"v":0.80720517},{"tick":1055,"v":0.807488799},{"tick":1060,"v":0.812130868},{"tick":1065,"v":0.814393282},{"tick":1070,"v":0.813909262},{"tick":1075,"v":0.814208955},{"tick":1080,"v":0.837016195},{"tick":1085,"v":0.847705603},{"tick":1090,"v":0.850232244},{"tick":1095,"v":0.853323936},{"tick":1100,"v":0.855631888},{"tick":1105,"v":0.846524149},{"tick":1110,"v":0.850557536},{"tick":1115,"v":0.850803941},{"tick":1120,"v":0.848371565},{"tick":1125,"v":0.846946299},{"tick":1130,"v":0.844934881},{"tick":1135,"v":0.844386309},{"tick":1140,"v":0.842927784},{"tick":1145,"v":0.839072973},{"tick":1150,"v":0.834539175},{"tick":1155,"v":0.834424078},{"tick":1160,"v":0.850711554},{"tick":1165,"v":0.856728494},{"tick":1170,"v":0.859326929},{"tick":1175,"v":0.862596869},{"tick":1180,"v":0.832183152},{"tick":1185,"v":0.832066387},{"tick":1190,"v":0.828662157},{"tick":1195,"v":0.823129058}],"roots":[{"tick":820,"seat":0,"n":64,"simulations":64,"budget":81920,"elapsedMs":40201,"behaviorPrior":0.9999999422790341,"execution":"played","executionTick":842,"policy":"等待","sts":"皇家幽灵","fallback":null,"candidates":[{"action":"等待","prior":0.9999999422790341,"samples":32,"cell":null,"priorSource":"菜单先验","q":0.763084441},{"action":"皇家幽灵","prior":2.2051510812024765e-08,"samples":32,"cell":268,"priorSource":"菜单先验","q":0.798492644}],"paired":{"n":32,"better":25,"equal":0,"se":0.010405048,"rows":10240,"unique":32}},{"tick":845,"seat":0,"n":64,"simulations":64,"budget":81920,"elapsedMs":38943,"behaviorPrior":0.800418918553425,"execution":"played","executionTick":867,"policy":"狂战士","sts":"狂战士","fallback":null,"candidates":[{"action":"等待","prior":0.0012194075372187441,"samples":32,"cell":null,"priorSource":"菜单先验","q":0.780252855},{"action":"狂战士","prior":0.800418918553425,"samples":32,"cell":109,"priorSource":"菜单先验","q":0.788262751}],"paired":{"n":32,"better":26,"equal":0,"se":0.004215673,"rows":10240,"unique":32}},{"tick":895,"seat":0,"n":64,"simulations":64,"budget":81920,"elapsedMs":46113,"behaviorPrior":0.9999949932351057,"execution":"wait","executionTick":null,"policy":"等待","sts":"等待","fallback":null,"candidates":[{"action":"等待","prior":0.9999949932351057,"samples":32,"cell":null,"priorSource":"菜单先验","q":0.770624351},{"action":"雷电精灵","prior":3.380601410935836e-06,"samples":32,"cell":257,"priorSource":"菜单先验","q":0.749070786}],"paired":{"n":32,"better":22,"equal":0,"se":0.008381464,"rows":10240,"unique":32}},{"tick":900,"seat":0,"n":64,"simulations":64,"budget":81920,"elapsedMs":15911,"behaviorPrior":0.9999985694905718,"execution":"wait","executionTick":null,"policy":"等待","sts":"等待","fallback":null,"candidates":[{"action":"等待","prior":0.9999985694905718,"samples":32,"cell":null,"priorSource":"菜单先验","q":0.761876952},{"action":"雷电精灵","prior":1.3358499494689136e-06,"samples":32,"cell":257,"priorSource":"菜单先验","q":0.744236112}],"paired":{"n":32,"better":22,"equal":0,"se":0.008588893,"rows":10240,"unique":32}},{"tick":905,"seat":0,"n":64,"simulations":64,"budget":81920,"elapsedMs":15302,"behaviorPrior":0.9999996423722521,"execution":"wait","executionTick":null,"policy":"等待","sts":"等待","fallback":null,"candidates":[{"action":"等待","prior":0.9999996423722521,"samples":32,"cell":null,"priorSource":"菜单先验","q":0.769267142},{"action":"雷电精灵","prior":3.411874326936557e-07,"samples":32,"cell":257,"priorSource":"菜单先验","q":0.757937703}],"paired":{"n":32,"better":23,"equal":0,"se":0.008119639,"rows":10240,"unique":32}},{"tick":910,"seat":0,"n":64,"simulations":64,"budget":81920,"elapsedMs":15633,"behaviorPrior":0.9999998807907247,"execution":"wait","executionTick":null,"policy":"等待","sts":"等待","fallback":null,"candidates":[{"action":"等待","prior":0.9999998807907247,"samples":32,"cell":null,"priorSource":"菜单先验","q":0.773126081},{"action":"雷电精灵","prior":9.349569746844528e-08,"samples":32,"cell":257,"priorSource":"菜单先验","q":0.771386173}],"paired":{"n":32,"better":16,"equal":0,"se":0.008161944,"rows":10240,"unique":32}},{"tick":915,"seat":0,"n":64,"simulations":64,"budget":81920,"elapsedMs":19736,"behaviorPrior":1.0,"execution":"wait","executionTick":null,"policy":"等待","sts":"等待","fallback":null,"candidates":[{"action":"等待","prior":1.0,"samples":32,"cell":null,"priorSource":"菜单先验","q":0.76184684},{"action":"雷电精灵","prior":2.762267748284237e-08,"samples":32,"cell":257,"priorSource":"菜单先验","q":0.708662052}],"paired":{"n":32,"better":28,"equal":0,"se":0.007851767,"rows":10240,"unique":32}},{"tick":920,"seat":0,"n":64,"simulations":64,"budget":81920,"elapsedMs":16329,"behaviorPrior":1.0,"execution":"wait","executionTick":null,"policy":"等待","sts":"等待","fallback":null,"candidates":[{"action":"等待","prior":1.0,"samples":32,"cell":null,"priorSource":"菜单先验","q":0.756244298},{"action":"雷电精灵","prior":3.286737311475968e-08,"samples":32,"cell":257,"priorSource":"菜单先验","q":0.699635245}],"paired":{"n":32,"better":28,"equal":0,"se":0.009120188,"rows":10240,"unique":32}}],"gameRows":81920,"winner":0,"crowns":[1,0]}]</script>
+<script>'use strict';
+(() => {
+ const el = id => document.getElementById(id);
+ const video = el('video'), select = el('dataset'), timeline = el('timeline');
+ const movies = JSON.parse(el('clips').textContent);
+ let movie, tick=0, rootId=-2, pending=0, cursor, revisions=0, loaded=false, moving=false;
+ let localURL=null, acquiring=false, canceller=null;
+ const esc = x => String(x ?? '—').replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+ const count = x => Number.isFinite(x) ? x.toLocaleString('en-US') : '—';
+ function signed(v,n=3) {
+   if(!Number.isFinite(v)) return '—';
+   if(Math.abs(v)<.5*10**(-n)) return (0).toFixed(n);
+   return (v>0?'+':'−')+Math.abs(v).toFixed(n);
+ }
+ const pct = v => !Number.isFinite(v)?'—':v===0?'0%':v===1?'100%':v<.0001?(v*100).toExponential(2)+'%':v>.9999?'&gt;99.99%':(v*100).toFixed(2)+'%';
+ function at(t, precise=false) {
+   const n=movie.gameStartTick+t;
+   const s=Math.floor(n/movie.fps);
+   return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+(precise?'.'+String(Math.round(n%movie.fps/movie.fps*100)).padStart(2,'0'):'');
+ }
+ function latest(arr,t) {
+   let lo=0,hi=arr.length;
+   while(lo<hi){const m=(lo+hi)>>>1;if(arr[m].tick<=t) lo=m+1; else hi=m;}
+   return lo-1;
+ }
+ const seconds = ms => Number.isFinite(ms)?(ms/1000).toFixed(ms<100000?2:1)+' 秒':'—';
+ const changed = r => !r.fallback && r.policy!==r.sts;
+ const display = a => a==='WAIT'?'等待':a;
+ function map(candidates) {
+    const cells = candidates.filter(c=>Number.isInteger(c.cell));
+    if(!cells.length)return '';
+    const points=cells.map(c=>{
+      const x=c.cell%18+.5,y=31.5-Math.floor(c.cell/18);
+      return `<circle cx="${x}" cy="${y}" r="1.28" fill="#e59a2d" stroke="#623f0d" stroke-width=".25"><title>${esc(display(c.action))} · 格 ${c.cell}</title></circle>`;
+    }).join('');
+    return `<figure class="map"><svg viewBox="-1 -1 20 34" role="img" aria-label="蓝方在下，候选落点 ${cells.map(c=>c.cell).join('、')}">
+     <defs><pattern id="grid" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M0 1V0H1" fill="none" stroke="#7697b8" stroke-width=".13" opacity=".65"/></pattern></defs>
+     <path d="M0 0H18V16H0Z" fill="#f8e5e5"/><path d="M0 16H18V32H0Z" fill="#d5eaff"/>
+     <path d="M0 0H18V32H0Z" fill="url(#grid)" stroke="#97aebe" stroke-width=".35"/>
+     <path d="M0 16H18" fill="none" stroke="#93bdde" stroke-width=".67"/>${points}</svg>
+     <figcaption>蓝方在下</figcaption></figure>`;
+ }
+ function decide(i) {
+   const wrap=el('decision-body'), r=movie.roots[i];
+   el('root').value=String(i);
+   if (!r) {
+     const first=movie.roots[0];
+     wrap.innerHTML=first?`<div class="no-root"><span>当前还未搜索。片内第一次搜索在原局 ${at(first.tick,true)}。</span><button id="first-root">定位第一次搜索</button></div>`:
+      '<div class="no-root">片段内没有搜索决策。</div>';
+     if(first) el('first-root').onclick=()=>seek(first.tick);
+     return;
+   }
+   const curr=movie.gameStartTick+r.tick;
+   const role=r.seat===0?'蓝方':'红方', color=r.seat===0?'blue':'red';
+   const f=r.fallback;
+   const clipTitle=f?'回退':changed(r)?'改招提案':'保持原招';
+   const stage=r.execution==='played'?'已出牌':r.execution==='wait'?'等待':r.execution==='refused'?'引擎拒绝':'所选';
+   const prev=display(r.policy), after=display(r.sts);
+   const label=changed(r)?`<span class="before">${esc(prev)}</span> 改为 <strong>${esc(after)}</strong>`:`<strong>${esc(after)}</strong>`;
+   const plot=map(r.candidates);
+   const table=r.candidates.map(c=>{
+      const picked=c.action===r.sts, base=c.action===r.policy;
+      const tag=picked?(stage==='等待'?'所选':stage):base?'原策略':'';
+      const slot=Number.isInteger(c.cell)&&!c.action.includes(String(c.cell))&&!c.action.includes('(')&&!c.action.includes('（')?' · 格 '+c.cell:'';
+      const q=f?'—':signed(c.q,4);
+      const explanation=c.prior!=null?esc((c.prior*100).toPrecision(11)+'% · '+(c.priorSource||'Actor')):'未记录';
+      return `<tr class="${picked&&!f?'selected':''}"><th scope="row">${esc(display(c.action)+slot)}${tag?'<small>'+tag+'</small>':''}</th><td title="${explanation}">${pct(c.prior)}</td><td class="q">${q}</td><td>${count(c.samples)}</td></tr>`;
+   }).join('');
+   const behavior=r.candidates.find(c=>c.action===r.policy), chosen=r.candidates.find(c=>c.action===r.sts);
+   const other=r.candidates.find(c=>c.action!==r.sts);
+   const diff=!f&&Number.isFinite(other?.q)&&Number.isFinite(chosen?.q)?chosen.q-other.q:null;
+   const pair=r.paired;
+   const ref=behavior&&changed(r)?'原动作':'另一候选';
+   const comment=f?`沿用原策略，本次排名弃用。${esc(f)}`:diff!==null?`所选动作相对${ref}的 Q 差为 <strong>${signed(diff,4)}</strong>${pair?'，配对标准误为 '+pair.se.toFixed(4)+'。'+pair.n+' 个世界中有 '+pair.better+' 个更高分'+(pair.equal?'，'+pair.equal+' 个同分':'')+'。':'。'}`:'';
+   const outside=!f&&!behavior?`原动作${Number.isFinite(r.behaviorPrior)?'（先验 '+pct(r.behaviorPrior)+'）':''}未进入候选，没有对应 Q。`:'';
+   const notes=r.candidates.filter(c=>c.priorSource).map(c=>esc(display(c.action))+'取自'+esc(c.priorSource));
+   const provenance=(notes.length?'先验中，'+notes.join('，')+'。':'')+(r.candidates.some(c=>c.prior===null)?'横线表示先验未记录。':'');
+   const info=[`原局 tick ${curr}`,`续演 ${count(r.simulations)} / ${count(r.n)} 条`];
+   if(Number.isFinite(r.elapsedMs))info.push('用时 '+seconds(r.elapsedMs));
+   if(Number.isFinite(pair?.rows))info.push('有效 '+count(pair.rows)+' 行');
+   const rejected=r.execution==='refused'?'<p class="reject">这次出牌被引擎拒绝，没有落地。</p>':'';
+   const executed=Number.isInteger(r.executionTick)&&r.executionTick<=movie.endTick?`<button id="land" type="button" class="seek-land">${at(r.executionTick,true)} ${r.execution==='refused'?'拒绝':'出牌'}</button>`:'';
+   wrap.innerHTML=`<div class="section-line"><p class="pick"><span class="${color}">${role}${clipTitle}</span>　${label}</p>${executed}</div>${rejected}
+   <div class="choice-grid${plot?'':' no-cell'}">
+    <table class="choices"><caption class="sr">${role}在原局 tick ${curr} 比较的动作</caption>
+    <thead><tr><th scope="col">候选动作</th><th scope="col">先验</th><th scope="col">Q 分数</th><th scope="col">续演</th></tr></thead>
+    <tbody>${table}</tbody></table>${plot}</div>
+    <p class="detail">${info.join(' · ')}</p>
+    <p class="payoff">${comment}${outside}</p>
+    <p class="detail">Q 从${role}视角计分。${provenance}</p>`;
+   if(executed)el('land').onclick=()=>seek(r.executionTick);
+ }
+ function makeChart() {
+   const chart=el('chart'), width=chart.clientWidth, height=chart.clientHeight;
+   if(width<80 || height<50 || !movie)return;
+   const l=34,r=width-22, top=16,bottom=height-28,mid=(top+bottom)/2;
+   const x=t=>l+(r-l)*t/movie.endTick, y=v=>mid-v*(mid-top);
+   const lines=[],labels=[];
+   for(const v of [1,0,-1]){
+     lines.push(`<line x1="${l}" x2="${r}" y1="${y(v)}" y2="${y(v)}" stroke="${v?'#d7e1ed':'#71849f'}" stroke-width="${v?'1':'1.2'}"/>`);
+     labels.push(`<text x="${l-9}" y="${y(v)+4}" text-anchor="end" fill="${v?'#54647d':'#182337'}" font-size="13" font-weight="${v?500:700}">${v>0?'+1':v<0?'−1':'0'}</text>`);
+   }
+   const interval=(r-l)<410?4:6;
+   const span=(movie.endTick+1)/movie.fps;
+   const step=[1,2,5,10,15,20,30,45,60,90,120].find(v=>v*interval>=span)||Math.ceil(span/interval);
+   const marks=[0,movie.endTick];
+   for(let time=Math.ceil(movie.gameStartTick/movie.fps/step)*step;time*movie.fps<movie.endTick+movie.gameStartTick;time+=step){
+     const t=time*movie.fps-movie.gameStartTick;
+     if(x(t)-l>45 && r-x(t)>45)marks.push(t);
+   }
+   marks.sort((a,b)=>a-b);
+   marks.forEach(t=>{
+     if(t&&t!==movie.endTick)lines.unshift(`<line x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${bottom}" stroke="#e4eaf2" stroke-dasharray="3 3"/>`);
+     labels.push(`<text x="${x(t)}" y="${height-7}" text-anchor="middle" font-size="12.5" fill="#54647d">${at(t===movie.endTick?t+1:t)}</text>`);
+   });
+   const roots=movie.roots.map(a=>`<path d="M${x(a.tick)} ${top}V${bottom}" stroke="${a.fallback?'#8491a5':'#c37b27'}" stroke-dasharray="3 3" opacity="${movie.roots.length>30?.38:.8}"/><path d="M${x(a.tick)} 3l4 4-4 4-4-4Z" fill="${a.fallback?'#8491a5':'#b76c1f'}"/>`).join('');
+   const values=movie.critic;
+   const path=values.map((c,i)=>i?`H${x(c.tick).toFixed(3)}V${y(c.v).toFixed(3)}`:`M${x(c.tick)} ${y(c.v)}`).join('')+'H'+r;
+   chart.setAttribute('viewBox',`0 0 ${width} ${height}`);
+   chart.innerHTML=`<defs><linearGradient id="sign" x1="0" y1="0" x2="0" y2="${mid*2}" gradientUnits="userSpaceOnUse"><stop offset=".5" stop-color="#2166bf"/><stop offset=".5" stop-color="#c74d53"/></linearGradient></defs>
+     <path d="M${l} ${top}H${r}V${mid}H${l}Z" fill="#f3f8ff"/>
+     <path d="M${l} ${mid}H${r}V${bottom}H${l}Z" fill="#fff6f5"/>
+     <path d="${path}V${mid}H${x(values[0].tick)}Z" fill="url(#sign)" opacity=".09"/>${lines.join('')}${roots}
+     <path d="${path}" fill="none" stroke="url(#sign)" stroke-width="2" stroke-linejoin="round" id="advantage-line"/>
+     ${labels.join('')}<line id="cursor" y1="${top-3}" y2="${bottom+1}" stroke="#233754" stroke-width="1.3"/>
+     <circle id="sample" r="4.5" stroke="#fff" stroke-width="1.8"/>`;
+   const line=el('cursor'),sample=el('sample');
+   cursor=(t,v)=>{
+     line.setAttribute('x1',x(t));line.setAttribute('x2',x(t));
+     sample.setAttribute('cx',x(t));sample.setAttribute('cy',y(v??0));
+     sample.setAttribute('fill',v>=0?'#1654a3':'#ba393f');
+     sample.style.opacity=Number.isFinite(v)?'1':'0';
+   };
+   render(tick,true);
+ }
+ function render(t,refresh=false) {
+   const k=Math.max(0,Math.min(movie.endTick,Math.floor(t)));
+   if(k===tick&&!refresh)return;
+   tick=k;
+   const v=movie.critic[latest(movie.critic,k)]?.v;
+   const i=latest(movie.roots,k);
+   timeline.value=k;
+   const absolute=k+movie.gameStartTick;
+   timeline.setAttribute('aria-valuetext',`原局 ${at(k,true)}，tick ${absolute}`);
+   el('time').innerHTML=`${at(k,true)}<small>tick ${absolute}</small>`;
+   el('duo').innerHTML=`<span class="blue">蓝 ${signed(v)}</span><span class="red">红 ${signed(-v)}</span>`;
+   if(cursor)cursor(k,v);
+   if(i!==rootId||refresh){rootId=i;decide(i);}
+ }
+ function pause() {
+   moving=false;
+   video.pause();
+   el('icon-play').toggleAttribute('hidden',false);
+   el('icon-pause').toggleAttribute('hidden',true);
+   el('play').setAttribute('aria-label','播放');
+   el('play').querySelector('span').textContent='播放';
+ }
+ function seek(t) {
+   pause();
+   pending=Math.max(0,Math.min(movie.endTick,Math.round(t)));
+   if(loaded) video.currentTime=pending/movie.fps;
+   render(pending,true);
+   if(loaded&&!video.seeking&&video.readyState>=2)verifyFrame();
+ }
+ async function verifyFrame(){
+   if(!loaded||moving||video.seeking||acquiring)return;
+   const error=Math.abs(video.currentTime*movie.fps-pending);
+   if(error<.5) {
+     el('sync-status').hidden=true;
+     el('play').disabled=false;
+     return;
+   }
+   if(localURL||location.protocol==='file:'){
+      mediaError('浏览器无法定位这一帧。请刷新重试。');return;
+   }
+   const rev=revisions;
+   acquiring=true; loaded=false;
+   el('sync-status').hidden=false;
+   el('play').disabled=true;
+   try{
+     canceller=new AbortController();
+     const response=await fetch(movie.video,{mode:'same-origin',credentials:'omit',cache:'force-cache',signal:canceller.signal});
+     if(!response.ok)throw Error();
+     const file=await response.blob();
+     if(rev!==revisions)return;
+     if(!file.size||file.size>48000000)throw Error();
+     localURL=URL.createObjectURL(file);
+     acquiring=false;
+     video.src=localURL;
+     video.load();
+   }catch{
+     if(rev===revisions)mediaError('视频暂时无法定位，请刷新重试。');
+   }
+ }
+ function mediaError(message){
+   pause();
+   loaded=false;
+   el('sync-status').hidden=true;
+   el('media-error').hidden=false;
+   el('media-error').textContent=message;
+   el('play').disabled=true;
+ }
+ async function play() {
+   if(moving)return pause();
+   if(!loaded || el('play').disabled)return;
+   if(tick===movie.endTick)seek(0);
+   const revision=revisions;
+   moving=true;
+   el('icon-play').toggleAttribute('hidden',true);
+   el('icon-pause').toggleAttribute('hidden',false);
+   el('play').setAttribute('aria-label','暂停');
+   el('play').querySelector('span').textContent='暂停';
+   try{await video.play();}catch(e){
+     if(revision===revisions&&moving){if(e.name==='AbortError')pause();else mediaError('播放失败。请重新载入本页。');}
+   }
+ }
+ function load(index,focusTick=null) {
+   revisions++;
+   pause();loaded=false;rootId=-2;
+   if(canceller)canceller.abort();
+   if(localURL) URL.revokeObjectURL(localURL);
+   acquiring=false;localURL=null;
+   el('sync-status').hidden=false;
+   movie=movies[index];select.value=String(index);tick=0;
+   timeline.max=movie.endTick;
+   el('play').disabled=true;
+   el('media-error').hidden=true;
+   const first=movie.roots.find(changed)||movie.roots.find(r=>!r.fallback)||movie.roots[0];
+   pending=Number.isInteger(focusTick)&&focusTick>=0&&focusTick<=movie.endTick?focusTick:first?.tick??0;
+   const another=movie.id==='instant'?'gate40v2':movie.id==='gate40v2'?'instant':null;
+   const otherIndex=movies.findIndex(c=>c.id===another);
+   el('same-slot').hidden=otherIndex<0;
+   if(otherIndex>=0){
+     el('same-slot').textContent=another==='instant'?'同一时刻 · 对照开局即搜':'同一时刻 · 对照先等 40 秒';
+     el('same-slot').onclick=()=>load(otherIndex,tick+movie.gameStartTick-movies[otherIndex].gameStartTick);
+   }
+   const start=at(0),end=at(movie.endTick+1);
+   el('description').textContent=`原局 ${start}–${end} · ${movie.note}`;
+   const fin=el('final');
+   const side=movie.roots[0]?.seat===0?'蓝方':'红方';
+   const result=movie.winner===0?'蓝方胜':movie.winner===1?'红方胜':'平局';
+   const limit=movie.roots[0]?.budget;
+   const cost=Number.isFinite(movie.gameRows)&&Number.isFinite(limit)?` · 模拟实耗 ${count(movie.gameRows)} / ${count(limit)} 行`:'';
+   fin.hidden=!movie.crowns;
+   if(movie.crowns)fin.textContent=`本局由${side}搜索 · 原局终局 ${result}（蓝 ${movie.crowns[0]} 比 ${movie.crowns[1]} 红）${cost}`;
+   const roots=el('root');
+   roots.innerHTML='<option value="-1" disabled>尚未搜索</option>'+movie.roots.map((r,i)=>`<option value="${i}">${at(r.tick,true)} · ${r.fallback?'回退':r.execution==='refused'?'拒绝':changed(r)?'改招':'保持'}</option>`).join('');
+   roots.hidden=!movie.roots.length;
+   el('change').hidden=!movie.roots.some(changed);
+   el('change').textContent=movie.roots.filter(changed).length>1?'下次改招':'定位改招';
+   el('clip-nav').hidden=movies.length<2;
+   el('prev-clip').disabled=index===0;
+   el('next-clip').disabled=index===movies.length-1;
+   video.src=movie.video;
+   video.load();
+   cursor=null;
+   makeChart();
+   render(pending,true);
+ }
+ video.addEventListener('loadedmetadata',()=>{
+   if(video.readyState===0||(!video.currentSrc.endsWith('/'+movie.video)&&video.currentSrc!==localURL)) return;
+   if(!Number.isFinite(video.duration)||Math.abs(video.duration*movie.fps-movie.endTick-1)>.1) {
+      mediaError('视频帧数与时标不一致，已停止联动。');return;
+   }
+   loaded=true;
+   video.playbackRate=Number(el('speed').value);
+   seek(pending);
+ });
+ video.addEventListener('seeked',verifyFrame);
+ video.addEventListener('loadeddata',verifyFrame);
+ video.addEventListener('error',()=>{if(video.error)mediaError('视频无法载入，请检查网络后重试。');});
+ video.addEventListener('ended',()=>{pause();render(movie.endTick);});
+ video.addEventListener('pause',()=>{if(moving&&video.paused)pause();});
+ if(video.requestVideoFrameCallback){
+   const cb=(now,meta)=>{
+     if(moving&&loaded&&!video.seeking) render(meta.mediaTime*movie.fps+1e-5);
+     video.requestVideoFrameCallback(cb);
+   }; video.requestVideoFrameCallback(cb);
+ }else video.addEventListener('timeupdate',()=>{if(moving&&!video.seeking)render(video.currentTime*movie.fps+1e-5)});
+ select.onchange=()=>load(Number(select.value));
+ el('prev-clip').onclick=()=>load(select.selectedIndex-1);
+ el('next-clip').onclick=()=>load(select.selectedIndex+1);
+ video.onclick=play;el('play').onclick=play;
+ el('prev').onclick=()=>seek(tick-1);el('next').onclick=()=>seek(tick+1);
+ el('speed').onchange=e=>{video.playbackRate=Number(e.target.value);};
+ el('expand').onclick=async()=>{
+    if(video.webkitEnterFullscreen&&!video.requestFullscreen){video.webkitEnterFullscreen();return;}
+   if(!document.fullscreenElement){video.controls=true;try{await video.requestFullscreen();}catch{video.controls=false;}}
+    else await document.exitFullscreen();
+ };
+ if(!video.requestFullscreen&&!video.webkitEnterFullscreen)el('expand').hidden=true;
+ document.addEventListener('fullscreenchange',()=>{
+   if(!document.fullscreenElement){video.controls=false;seek(Math.floor(video.currentTime*movie.fps+1e-5));}
+ });
+ timeline.oninput=()=>seek(Number(timeline.value));
+ el('root').onchange=e=>{const r=movie.roots[Number(e.target.value)];if(r)seek(r.tick);};
+ el('change').onclick=()=>{
+    const next=movie.roots.find(r=>changed(r)&&r.tick>tick)||movie.roots.find(changed);
+    if(next)seek(next.tick);
+ };
+ video.addEventListener('keydown',e=>{
+   if(e.key===' '){e.preventDefault();play();}
+   else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(tick+(e.key==='ArrowRight'?1:-1));}
+   else if(e.key==='Home'){e.preventDefault();seek(0);}
+ });
+ for(const button of document.querySelectorAll('button[data-clip]')){
+   button.onclick=()=>{
+     const i=movies.findIndex(c=>c.id===button.dataset.clip);
+     if(i<0)return;
+     load(i,225-movies[i].gameStartTick);el('watch').scrollIntoView({block:'start'});
+   };
+ }
+ const params=new URLSearchParams(location.search);
+ const index=movies.findIndex(c=>c.id===params.get('clip'));
+ const focusTick=params.has('tick')&&index>=0?Number(params.get('tick'))-movies[index].gameStartTick:null;
+ load(index>=0?index:0,focusTick);
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(makeChart).observe(el('chart-frame'));
+ else window.addEventListener('resize',makeChart);
+})();
+</script>
+</body>
+</html>
